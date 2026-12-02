@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaftarTO — Simulasi CAT CPNS & Strategi Tembus 3x Formasi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700;1,800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- GSAP 3.12.7 + ScrollTrigger + Lenis Smooth Scroll -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/ScrollTrigger.min.js" defer></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js" defer></script>
+
+  <style>
+    :root {
+      --royal: #1E3A8A;
+      --royal-deep: #12235C;
+      --royal-bright: #2563EB;
+      --royal-soft: #EFF6FF;
+      --blaze: #F26513;
+      --blaze-bright: #FA7A26;
+      --blaze-deep: #C44606;
+      --blaze-soft: #FFF3EB;
+      --crimson: #DC2626;
+      --crimson-soft: #FEF2F2;
+      --obsidian: #0C0D12;
+      --canvas: #FFFFFF;
+      --surface: #F7F8FB;
+      --tint: #EEF1F6;
+      --ink: #0F1322;
+      --ink-2: #4B5568;
+      --muted: #7B8498;
+      --line: rgba(15, 19, 34, 0.09);
+      --line-strong: rgba(15, 19, 34, 0.16);
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --sh-sm: 0 4px 16px -4px rgba(15, 19, 34, 0.06);
+      --sh-card: 0 20px 50px -16px rgba(15, 19, 34, 0.11);
+      --sh-deep: 0 30px 70px -20px rgba(12, 13, 18, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body { background: var(--canvas); color: var(--ink); overflow-x: clip; line-height: 1.55; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; }
+    button { background: none; border: none; cursor: pointer; color: inherit; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { width: min(1240px, 100% - clamp(32px, 5.5vw, 84px)); margin: 0 auto; }
+    .text-royal { color: var(--royal-bright); }
+    .text-blaze { color: var(--blaze); }
+    .italic { font-style: italic; }
+
+    /* Animated Royal Blue Blueprint Grid (GPU 60FPS) */
+    .royal-grid-animated {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--royal);
+      background-image:
+        radial-gradient(ellipse 64% 52% at 50% 100%, rgba(242, 101, 19, 0.2) 0%, transparent 72%),
+        linear-gradient(180deg, #193180 0%, #203FA0 55%, #152A70 100%);
+    }
+    .royal-grid-animated::before {
+      content: "";
+      position: absolute;
+      inset: -64px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+      background-size: 64px 64px;
+      animation: gridDrift 26s linear infinite;
+      pointer-events: none;
+      will-change: transform;
+      z-index: 0;
+    }
+    .royal-grid-animated::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 45%, rgba(12, 22, 62, 0.4) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    @keyframes gridDrift {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(64px, 64px, 0); }
+    }
+    .royal-grid-animated > .container,
+    .royal-grid-animated > .marquee-outer { position: relative; z-index: 3; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      font-size: 14px; font-weight: 700; padding: 12px 24px; border-radius: 999px;
+      border: 1px solid transparent; white-space: nowrap;
+      transition: transform 0.25s var(--ease-expo), background 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-blaze {
+      background: linear-gradient(135deg, var(--blaze-bright) 0%, var(--blaze) 100%);
+      color: #FFFFFF; box-shadow: 0 14px 30px -8px rgba(242, 101, 19, 0.48);
+    }
+    .btn-blaze:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -8px rgba(242, 101, 19, 0.6); }
+
+    .btn-blaze-circle {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blaze-bright), var(--blaze));
+      color: #FFFFFF; display: inline-grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 14px 30px -8px rgba(242, 101, 19, 0.48);
+      transition: transform 0.3s var(--ease-expo);
+    }
+    .btn-blaze-circle:hover { transform: translateY(-2px) rotate(45deg); }
+
+    .btn-royal {
+      background: linear-gradient(135deg, var(--royal-bright), var(--royal));
+      color: #FFFFFF; box-shadow: 0 12px 26px -8px rgba(37, 99, 235, 0.42);
+    }
+    .btn-royal:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -8px rgba(37, 99, 235, 0.52); }
+
+    .btn-dark { background: var(--obsidian); color: #FFFFFF; }
+    .btn-dark:hover { background: #202433; transform: translateY(-1px); }
+
+    .btn-outline { background: #FFFFFF; color: var(--ink); border-color: var(--line-strong); }
+    .btn-outline:hover { border-color: var(--royal-bright); background: var(--royal-soft); color: var(--royal); }
+
+    /* Shared Section Headers (Zero Pill Badges) */
+    .sec-pad { padding: clamp(68px, 8.5vh, 104px) 0; position: relative; }
+    .sec-head { max-width: 660px; margin-bottom: clamp(28px, 4.2vh, 46px); }
+    .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+    .sec-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blaze); margin-bottom: 10px; }
+    .sec-h2 { font-size: clamp(28px, 3.8vw, 44px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 12px; }
+    .sec-lead { font-size: 15.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* Semantic Tags (Zero Green: Cobalt = Pass, Blaze = Warn, Crimson = Fail) */
+    .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+    .tag-pass { background: var(--royal-soft); color: var(--royal-bright); }
+    .tag-warn { background: var(--blaze-soft); color: var(--blaze-deep); }
+    .tag-fail { background: var(--crimson-soft); color: var(--crimson); }
+
+    /* Dynamic Island Toast */
+    .di-toast {
+      position: fixed; top: 18px; left: 50%; transform: translate(-50%, -160%);
+      z-index: 2800; background: var(--obsidian); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 11px 20px 11px 13px; border-radius: 999px;
+      display: flex; align-items: center; gap: 11px;
+      font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 22px 48px rgba(12, 13, 18, 0.45);
+      transition: transform 0.46s var(--ease-expo);
+      max-width: calc(100vw - 28px);
+    }
+    .di-toast.show { transform: translate(-50%, 0); }
+    .di-icon { width: 25px; height: 25px; border-radius: 50%; background: var(--blaze); color: #FFFFFF; display: grid; place-items: center; flex-shrink: 0; }
+
+    /* ==========================================================================
+       SMART AUTO-HIDE NAVBAR (SCROLL DOWN HIDE, SCROLL UP SHOW) + ICON DOCK
+       ========================================================================== */
+    .navbar-wrap {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 14px clamp(16px, 4vw, 44px);
+      pointer-events: none;
+      transform: translateY(0);
+      transition: transform 0.38s var(--ease-expo);
+    }
+    .navbar-wrap.nav-hidden { transform: translateY(-130%); }
+
+    .navbar {
+      pointer-events: auto; width: 100%; max-width: 1240px; margin: 0 auto;
+      height: 58px; padding: 0 12px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: transparent; border: 1px solid transparent; color: #FFFFFF;
+      transition: max-width 0.45s var(--ease-expo), padding 0.35s var(--ease-expo), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+    }
+    .navbar-wrap.scrolled .navbar {
+      max-width: 880px; padding: 0 10px 0 22px;
+      background: rgba(255, 255, 255, 0.94); color: var(--ink);
+      backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-color: var(--line); box-shadow: 0 14px 36px rgba(15, 19, 34, 0.12);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.04em; color: inherit; }
+    .brand-stroke { stroke: #FFFFFF; transition: stroke 0.3s ease; }
+    .navbar-wrap.scrolled .brand-stroke { stroke: var(--ink); }
+
+    .nav-links { list-style: none; display: flex; align-items: center; gap: 26px; }
+    .nav-links a { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.84); transition: color 0.2s ease; }
+    .nav-links a:hover, .nav-links a.active { color: #FFFFFF; }
+    .navbar-wrap.scrolled .nav-links a { color: var(--ink-2); }
+    .navbar-wrap.scrolled .nav-links a:hover, .navbar-wrap.scrolled .nav-links a.active { color: var(--blaze); }
+
+    .nav-login-group { display: inline-flex; align-items: center; gap: 6px; }
+    .nav-login-btn { padding: 9px 21px; border-radius: 999px; background: var(--obsidian); color: #FFFFFF; font-size: 13.5px; font-weight: 700; transition: background 0.2s ease; }
+    .nav-login-arrow { width: 37px; height: 37px; border-radius: 50%; background: var(--obsidian); color: #FFFFFF; display: inline-grid; place-items: center; transition: transform 0.28s var(--ease-expo), background 0.2s ease; }
+    .nav-login-group:hover .nav-login-arrow { background: var(--blaze); transform: rotate(45deg); }
+    .nav-mob-login { display: none; padding: 8px 16px; border-radius: 999px; background: rgba(12, 13, 18, 0.45); border: 1px solid rgba(255, 255, 255, 0.22); color: #FFFFFF; font-size: 12.5px; font-weight: 700; }
+
+    /* Single Icon-Only Floating Bottom Dock (Mobile & Tablet <= 1024px) */
+    .floating-bottom-dock {
+      display: none; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      z-index: 1600; background: rgba(12, 13, 18, 0.94);
+      backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; padding: 6px; gap: 6px;
+      box-shadow: 0 22px 48px rgba(12, 13, 18, 0.46);
+    }
+    .dock-icon-btn {
+      width: 48px; height: 46px; border-radius: 999px;
+      display: grid; place-items: center; color: #94A3B8;
+      transition: background 0.24s var(--ease-expo), color 0.2s ease, transform 0.2s ease;
+    }
+    .dock-icon-btn:active { transform: scale(0.94); }
+    .dock-icon-btn.active { background: linear-gradient(135deg, var(--blaze-bright), var(--blaze)); color: #FFFFFF; box-shadow: 0 8px 20px rgba(242, 101, 19, 0.45); }
+
+    /* ==========================================================================
+       SECTION 1: CALIBRATED 100dvh HERO (ZERO CUTOFF ON 1366x768 & 1440x900)
+       ========================================================================== */
+    .academy-hero {
+      height: 100dvh;
+      min-height: 640px;
+      max-height: 920px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #FFFFFF;
+      padding-top: clamp(78px, 10vh, 108px);
+    }
+    .hero-inner-flex {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-center { text-align: center; max-width: 780px; margin: 0 auto; flex-shrink: 0; }
+    .hero-h1 {
+      font-size: clamp(32px, min(5vw, 6.8vh), 64px);
+      font-weight: 800; line-height: 1.05; letter-spacing: -0.044em;
+      color: #FFFFFF; margin-bottom: clamp(10px, 1.6vh, 16px);
+    }
+    .hero-h1 .blaze-accent { color: #FFA266; }
+    .hero-sub {
+      font-size: clamp(13.5px, min(1.15vw, 2vh), 16px);
+      color: rgba(255, 255, 255, 0.84); max-width: 520px;
+      margin: 0 auto clamp(16px, 2.6vh, 26px); line-height: 1.54;
+    }
+    .hero-cta-pair { display: inline-flex; align-items: center; gap: 9px; margin-bottom: clamp(14px, 2.2vh, 28px); }
+
+    .hero-stage-grid {
+      display: grid; grid-template-columns: 0.88fr 1.24fr 0.88fr;
+      gap: clamp(16px, 2.8vw, 32px); align-items: end;
+      flex: 1; min-height: 0;
+    }
+    .hero-wing-left { padding-bottom: clamp(22px, 3.6vh, 44px); display: flex; flex-direction: column; gap: clamp(12px, 2vh, 20px); }
+    .wing-quote-mark { font-size: 30px; line-height: 0.55; font-weight: 800; color: var(--blaze-bright); }
+    .wing-quote-text { font-size: clamp(12.5px, 1.05vw, 13.5px); line-height: 1.54; color: rgba(255, 255, 255, 0.86); max-width: 255px; }
+    .wing-anchor-num { font-size: clamp(24px, min(2.6vw, 4.2vh), 36px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+    .wing-anchor-sub { font-size: 12px; color: rgba(255, 255, 255, 0.72); margin-top: 3px; }
+
+    .hero-arch-col { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 100%; min-height: 230px; }
+    .arch-backdrop {
+      position: relative; width: min(370px, 100%);
+      height: clamp(235px, 41dvh, 385px);
+      border-radius: 220px 220px 0 0;
+      background: linear-gradient(180deg, #0E1B4C 0%, #091236 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24); border-bottom: none;
+      padding: 10px 10px 0; overflow: hidden; box-shadow: 0 -16px 46px rgba(10, 19, 56, 0.42);
+    }
+    .arch-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; border-radius: 210px 210px 0 0; }
+    .arch-caption {
+      position: absolute; left: 14px; right: 14px; bottom: 14px;
+      background: rgba(12, 13, 18, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 13px;
+      padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .hero-icon-float {
+      position: absolute; z-index: 6; width: 42px; height: 42px; border-radius: 13px;
+      background: rgba(16, 29, 82, 0.8); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22); color: #FFFFFF;
+      display: grid; place-items: center; pointer-events: none;
+      box-shadow: 0 12px 26px rgba(10, 19, 56, 0.34);
+    }
+    .hif-1 { top: 14px; left: -6px; color: #FFA266; }
+    .hif-2 { bottom: 72px; left: -18px; }
+    .hif-3 { top: 28px; right: -8px; }
+    .hif-4 { bottom: 68px; right: -16px; color: #FFA266; }
+
+    .hero-wing-right { padding-bottom: clamp(22px, 3.6vh, 44px); }
+    .wing-proof-card { width: 100%; padding: clamp(14px, 2vh, 18px) 18px; border-radius: 18px; background: rgba(10, 19, 56, 0.6); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.18); }
+    .wing-stars { display: inline-flex; gap: 3px; color: var(--blaze-bright); margin-bottom: 8px; }
+    .wing-author-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .wing-av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--blaze-bright), var(--royal-bright)); color: #FFFFFF; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+
+    /* Single-Row Exam Tracks Strip */
+    .tracks-strip { background: #FFFFFF; border-bottom: 1px solid var(--line); padding: 16px 0; }
+    .tracks-strip-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+    .tracks-strip-inner::-webkit-scrollbar { display: none; }
+    .strip-track-item { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); white-space: nowrap; flex-shrink: 0; transition: color 0.2s ease; }
+    .strip-track-item:hover, .strip-track-item.active { color: var(--royal); }
+    .strip-dot { width: 7px; height: 7px; border-radius: 50%; background: #CBD5E1; flex-shrink: 0; }
+    .strip-track-item.live .strip-dot { background: var(--blaze); box-shadow: 0 0 0 4px rgba(242, 101, 19, 0.16); }
+    .strip-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .strip-track-item.live .strip-sub { color: var(--blaze); }
+
+    /* ==========================================================================
+       SECTION 2: 3 REALISTIC PRICING TIERS (1, 3, 10 PAKET · 1 TAHUN) + PAYMENT
+       ========================================================================== */
+    .pricing-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+    .tier-card {
+      background: #FFFFFF; border: 1.5px solid var(--line); border-radius: 26px;
+      padding: 28px 26px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: var(--sh-sm); transition: transform 0.28s var(--ease-expo), box-shadow 0.28s ease;
+    }
+    .tier-card:hover { transform: translateY(-4px); box-shadow: var(--sh-card); }
+    .tier-card.featured {
+      background: linear-gradient(155deg, #101D52 0%, #1E3A8A 62%, #172B6B 100%);
+      color: #FFFFFF; border-color: transparent; box-shadow: var(--sh-deep);
+    }
+    .tier-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .tier-strike { font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: line-through; }
+    .tier-card.featured .tier-strike { color: #93C5FD; }
+    .tier-price-row { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 6px; flex-wrap: wrap; }
+    .tier-price { font-size: clamp(32px, 3vw, 40px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+    .tier-unit { font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 18px; }
+    .tier-card.featured .tier-unit { color: #CBD5E1; }
+
+    .tier-list { list-style: none; padding-top: 18px; margin-bottom: 24px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 11px; font-size: 13.5px; color: var(--ink-2); }
+    .tier-card.featured .tier-list { border-top-color: rgba(255, 255, 255, 0.14); color: #E2E8F0; }
+    .tier-list li { display: flex; align-items: flex-start; gap: 10px; }
+
+    /* Payment Trust Strip & Other Tracks Banner */
+    .payment-trust-strip {
+      margin-top: 26px; padding: 16px 22px; border-radius: 18px;
+      background: var(--surface); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .pay-methods { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pay-item { font-size: 12px; font-weight: 800; color: var(--ink); padding: 5px 11px; border-radius: 8px; background: #FFFFFF; border: 1px solid var(--line); letter-spacing: 0.02em; }
+
+    .waitlist-banner {
+      margin-top: 16px; padding: 18px 24px; border-radius: 18px;
+      background: #FFFFFF; border: 1px dashed rgba(37, 99, 235, 0.35);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+
+    /* ==========================================================================
+       SECTION 3: MINI TRY OUT + DIAGNOSTIC SPLASH OVERLAY + SCOREBOARD
+       ========================================================================== */
+    .to-section { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+    /* Diagnostic Calculation Splash Screen Overlay */
+    .calc-splash {
+      display: none; position: fixed; inset: 0; z-index: 2700;
+      background: radial-gradient(ellipse 70% 60% at 50% 45%, #1E3A8A 0%, #0B1228 65%, #070A14 100%);
+      color: #FFFFFF; align-items: center; justify-content: center; padding: 24px;
+      opacity: 0; transition: opacity 0.32s ease;
+    }
+    .calc-splash.open { display: flex; opacity: 1; }
+    .splash-skip {
+      position: absolute; top: 24px; right: 24px;
+      padding: 8px 16px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #CBD5E1; font-size: 12.5px; font-weight: 700;
+    }
+    .splash-skip:hover { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+    .splash-core { text-align: center; max-width: 480px; width: 100%; }
+    .splash-orbital {
+      width: 112px; height: 112px; margin: 0 auto 24px; position: relative;
+      display: grid; place-items: center;
+    }
+    .orbital-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--blaze-bright);
+      border-right-color: #60A5FA;
+      animation: spinFast 1s linear infinite;
+    }
+    .orbital-ring-inner {
+      position: absolute; inset: 14px; border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.22);
+      animation: spinRev 2.4s linear infinite;
+    }
+    @keyframes spinFast { to { transform: rotate(360deg); } }
+    @keyframes spinRev { to { transform: rotate(-360deg); } }
+
+    .splash-odometer {
+      font-size: clamp(58px, 10vw, 84px); font-weight: 800; letter-spacing: -0.05em; line-height: 1;
+      margin: 12px 0 10px;
+    }
+    .splash-progress-track { width: 100%; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin: 18px 0 14px; }
+    .splash-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3B82F6, #FA7A26); border-radius: 99px; transition: width 0.45s ease; }
+    .splash-verdict-stamp {
+      display: inline-block; padding: 8px 18px; border-radius: 10px;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      opacity: 0; transform: scale(1.2); transition: all 0.35s var(--ease-expo);
+    }
+    .splash-verdict-stamp.show { opacity: 1; transform: scale(1); }
+
+    /* Diagnostic Scoreboard Card */
+    .scoreboard-card {
+      display: none; margin-bottom: 24px; background: #FFFFFF;
+      border: 1.5px solid rgba(30, 58, 138, 0.16); border-radius: 26px;
+      box-shadow: var(--sh-card); overflow: hidden;
+    }
+    .scoreboard-card.show { display: block; animation: fadeUp 0.42s var(--ease-expo); }
+    .sb-top-grid { display: grid; grid-template-columns: 0.95fr 1.45fr; }
+    .sb-hero-col {
+      background: linear-gradient(155deg, #1E3A8A 0%, #101E4F 100%);
+      color: #FFFFFF; padding: 26px 28px 24px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      position: relative; overflow: hidden;
+    }
+    .sb-hero-col::after { content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(242, 101, 19, 0.28), transparent 70%); right: -60px; bottom: -60px; pointer-events: none; }
+    .sb-detail-col { padding: 24px 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .sb-sub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .sb-sub-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .sb-bar-wrap { position: relative; height: 7px; border-radius: 99px; background: #E2E8F0; }
+    .sb-bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s var(--ease-expo); }
+    .sb-pg-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 2px; }
+    .sb-action-row { padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    .to-summary-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .to-sub-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 15px; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.2s ease; }
+    .to-sub-card.active { border-color: var(--royal-bright); box-shadow: var(--sh-sm); background: var(--royal-soft); }
+
+    .to-shell { background: #FFFFFF; border: 1px solid var(--line-strong); border-radius: 24px; box-shadow: var(--sh-card); overflow: hidden; }
+    .to-shell.focus-mode { position: fixed; inset: 16px; z-index: 2200; display: flex; flex-direction: column; max-height: calc(100vh - 32px); overflow-y: auto; }
+    .focus-backdrop { display: none; position: fixed; inset: 0; background: rgba(12, 13, 18, 0.72); backdrop-filter: blur(8px); z-index: 2100; }
+    .focus-backdrop.open { display: block; }
+
+    .to-topbar { padding: 15px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #FFFFFF; }
+    .to-timer { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 800; }
+    .to-timer.warn { background: var(--blaze-soft); border-color: rgba(242, 101, 19, 0.45); color: var(--blaze-deep); }
+
+    .to-grid { display: grid; grid-template-columns: 1fr 286px; min-height: 460px; flex: 1; }
+    .to-main { padding: 26px 30px 24px; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+    .to-options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+    .to-opt { display: grid; grid-template-columns: 34px 1fr auto; gap: 13px; align-items: flex-start; text-align: left; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--line); background: #FFFFFF; transition: all 0.15s ease; }
+    .to-opt:hover { border-color: rgba(37, 99, 235, 0.45); background: var(--surface); transform: translateY(-1px); }
+    .to-opt.selected, .to-opt.review-best { border-color: var(--royal-bright); background: var(--royal-soft); }
+    .to-opt.review-wrong { border-color: var(--crimson); background: var(--crimson-soft); }
+    .to-opt-key { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line-strong); background: #FFFFFF; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--ink-2); }
+    .to-opt.selected .to-opt-key, .to-opt.review-best .to-opt-key { background: var(--royal-bright); border-color: var(--royal-bright); color: #FFFFFF; }
+    .to-opt.review-wrong .to-opt-key { background: var(--crimson); border-color: var(--crimson); color: #FFFFFF; }
+
+    .to-explanation { display: none; margin-top: auto; padding: 14px 16px; border-radius: 14px; background: var(--royal-soft); border: 1px solid rgba(37, 99, 235, 0.25); font-size: 13.5px; color: var(--royal-deep); line-height: 1.58; }
+    .to-explanation.show { display: block; }
+
+    .to-sidebar { padding: 22px; background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .num-matrix { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+    .num-btn { height: 39px; border-radius: 10px; border: 1px solid var(--line); background: #FFFFFF; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+    .num-btn.answered { background: var(--royal-soft); border-color: rgba(37, 99, 235, 0.45); color: var(--royal); }
+    .num-btn.flagged { background: var(--blaze-soft); border-color: rgba(242, 101, 19, 0.55); color: var(--blaze-deep); }
+    .num-btn.current { background: var(--obsidian); border-color: var(--obsidian); color: #FFFFFF; }
+
+    .to-mob-bar { display: none; padding: 14px 18px; background: var(--surface); border-top: 1px solid var(--line); align-items: center; justify-content: space-between; gap: 10px; }
+    .sheet-bg { display: none; position: fixed; inset: 0; background: rgba(12, 13, 18, 0.56); backdrop-filter: blur(6px); z-index: 2300; align-items: flex-end; justify-content: center; }
+    .sheet-bg.open { display: flex; }
+    .sheet-panel { width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 14px 24px 32px; animation: slideSheet 0.34s var(--ease-expo); }
+    @keyframes slideSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: #CBD5E1; margin: 0 auto 18px; }
+
+    /* ==========================================================================
+       SECTION 4: CLEAN LIVE SCORE CURVE + HORIZONTAL ZONE METER (ZERO OVERLAP)
+       ========================================================================== */
+    .command-hub-card { background: #FFFFFF; border: 1px solid var(--line-strong); border-radius: 28px; box-shadow: var(--sh-card); overflow: hidden; }
+
+    /* Dedicated Header Above Chart (Never Overlaps SVG Lines) */
+    .chart-header-bar {
+      padding: 20px 28px; background: var(--obsidian); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .preset-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .preset-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); font-size: 12.5px; font-weight: 700; color: #CBD5E1; transition: all 0.2s ease; }
+    .preset-btn:hover { border-color: var(--blaze-bright); color: #FFFFFF; }
+    .preset-btn.active { background: var(--blaze); border-color: var(--blaze); color: #FFFFFF; }
+
+    .live-chart-panel { padding: 20px 28px 12px; background: linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%); border-bottom: 1px solid var(--line); }
+    .growth-canvas { position: relative; width: 100%; height: clamp(220px, 32vh, 290px); }
+    .growth-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+    .sim-inner-grid { display: grid; grid-template-columns: 0.94fr 1.06fr; }
+    .sim-col-left { padding: 26px 28px; border-right: 1px solid var(--line); background: var(--surface); }
+    .sim-col-right { padding: 26px 28px; background: #FFFFFF; }
+    .form-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .fcard-btn { text-align: left; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); background: #FFFFFF; transition: all 0.2s ease; }
+    .fcard-btn.active { border-color: var(--royal-bright); background: var(--royal-soft); }
+
+    input[type="range"].clean-range { -webkit-appearance: none; appearance: none; width: 100%; height: 7px; border-radius: 99px; background: #E2E8F0; outline: none; cursor: pointer; }
+    input[type="range"].clean-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 99px; background: var(--blaze); border: 3px solid #FFFFFF; box-shadow: 0 3px 10px rgba(242, 101, 19, 0.45); cursor: pointer; }
+
+    /* Crystal-Clear Horizontal Passing Zone Meter (Replaces Confusing Circular Chart) */
+    .zone-meter-box {
+      padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .zone-bar-track {
+      position: relative; height: 14px; border-radius: 99px; display: flex; overflow: visible;
+      margin: 26px 0 10px; background: #E2E8F0;
+    }
+    .zone-seg { height: 100%; }
+    .zone-seg.fail { background: #FCA5A5; border-radius: 99px 0 0 99px; }
+    .zone-seg.trap { background: #FDBA74; }
+    .zone-seg.safe { background: var(--royal-bright); border-radius: 0 99px 99px 0; }
+    .zone-pin {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--obsidian); border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(12, 13, 18, 0.35);
+      transition: left 0.32s var(--ease-expo);
+      z-index: 4;
+    }
+    .zone-pin-tag {
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: var(--obsidian); color: #FFFFFF; font-size: 11px; font-weight: 800;
+      padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    }
+    .subtest-lamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .lamp-item {
+      padding: 9px 10px; border-radius: 11px; background: #FFFFFF; border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700;
+    }
+    .lamp-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .timeline-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 3px; margin: 10px 0 12px; }
+    .timeline-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+
+    /* ==========================================================================
+       SECTION 5: CONCRETE PRODUCT BENTO ("APA YANG KAMU DAPAT SETELAH DAFTAR")
+       ========================================================================== */
+    .product-bento { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; }
+    .pb-card {
+      border-radius: 24px; padding: 26px; border: 1px solid var(--line); background: #FFFFFF;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+      box-shadow: var(--sh-sm);
+    }
+    .pb-card.royal { background: linear-gradient(155deg, #101D52 0%, #1E3A8A 100%); color: #FFFFFF; border-color: transparent; box-shadow: 0 22px 48px -16px rgba(30, 58, 138, 0.38); }
+    .pb-mini-ui {
+      border-radius: 16px; padding: 14px; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .pb-mini-ui.light { background: var(--surface); border-color: var(--line); }
+
+    /* ==========================================================================
+       SECTION 6: AUTO-RUNNING TESTIMONIALS ON ANIMATED ROYAL BLUE GRID
+       ========================================================================== */
+    .testi-marquee-sec { padding: clamp(74px, 9vh, 108px) 0; color: #FFFFFF; }
+    .marquee-outer {
+      width: 100%; overflow: hidden; padding: 10px 0;
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+    .testi-track { display: flex; gap: 22px; width: max-content; animation: testiRun 38s linear infinite; will-change: transform; }
+    .marquee-outer:hover .testi-track { animation-play-state: paused; }
+    @keyframes testiRun { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+    .testi-run-card {
+      width: clamp(300px, 28vw, 370px); flex-shrink: 0;
+      background: #FFFFFF; color: var(--ink); border-radius: 22px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      box-shadow: 0 22px 48px rgba(10, 19, 56, 0.34);
+    }
+
+    /* ==========================================================================
+       SECTION 7: PRACTICAL FAQ ACCORDION
+       ========================================================================== */
+    .faq-wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .faq-item.open { border-color: rgba(37, 99, 235, 0.35); box-shadow: var(--sh-sm); }
+    .faq-trigger { width: 100%; padding: 19px 22px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .faq-trigger svg { flex-shrink: 0; color: var(--muted); transition: transform 0.25s ease; }
+    .faq-item.open .faq-trigger svg { transform: rotate(180deg); color: var(--blaze); }
+    .faq-body { max-height: 0; overflow: hidden; transition: max-height 0.32s var(--ease-expo); }
+    .faq-item.open .faq-body { max-height: 240px; }
+    .faq-body p { padding: 0 22px 19px; font-size: 14px; color: var(--ink-2); line-height: 1.64; }
+
+    /* ==========================================================================
+       SECTION 8: MIRRORED SCULPTURAL NOTCHED DARK FOOTER (ICONS TOP-LEFT!)
+       ========================================================================== */
+    .notched-footer-sec { padding: 20px 0 42px; background: #FFFFFF; }
+    .notched-footer-wrap { position: relative; }
+
+    .footer-top-notch {
+      position: absolute; top: 0; left: 0; z-index: 4;
+      background: #FFFFFF; border-bottom-right-radius: 30px;
+      padding: 0 18px 14px 0; display: flex; align-items: center; gap: 10px;
+    }
+    .footer-top-notch::before { content: ""; position: absolute; top: 0; right: -28px; width: 28px; height: 28px; background: radial-gradient(circle at 100% 100%, transparent 28px, #FFFFFF 28.5px); pointer-events: none; }
+    .footer-top-notch::after { content: ""; position: absolute; bottom: -28px; left: 0; width: 28px; height: 28px; background: radial-gradient(circle at 100% 100%, transparent 28px, #FFFFFF 28.5px); pointer-events: none; }
+    .notch-social-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--obsidian); color: #FFFFFF; display: grid; place-items: center; transition: background 0.2s ease, transform 0.2s ease; }
+    .notch-social-btn:hover { background: var(--blaze); transform: translateY(-2px); }
+
+    .notched-footer-card { background: var(--obsidian); color: #FFFFFF; border-radius: 34px; padding: clamp(78px, 8.5vw, 96px) clamp(26px, 5vw, 60px) clamp(78px, 9vh, 96px); position: relative; overflow: hidden; }
+    .footer-big-title { font-size: clamp(30px, 4.6vw, 54px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.07; margin: 8px 0 40px; max-width: 700px; }
+    .footer-inner-grid { display: grid; grid-template-columns: 1.35fr 0.75fr 0.75fr 0.85fr; gap: 32px; align-items: start; }
+    .footer-sub-bar { display: flex; align-items: center; background: #FFFFFF; border-radius: 999px; padding: 5px 5px 5px 18px; max-width: 380px; margin: 14px 0 26px; }
+    .footer-sub-input { flex: 1; border: none; outline: none; background: transparent; font-size: 13.5px; color: var(--ink); min-width: 0; }
+    .footer-col h4 { font-size: 14px; font-weight: 700; color: #FFFFFF; margin-bottom: 14px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: #94A3B8; }
+    .footer-col a:hover { color: var(--blaze-bright); }
+
+    .footer-bottom-notch { position: absolute; bottom: 0; right: 0; z-index: 4; background: #FFFFFF; border-top-left-radius: 28px; padding: 15px 4px 6px 28px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .footer-bottom-notch::before { content: ""; position: absolute; top: -26px; right: 0; width: 26px; height: 26px; background: radial-gradient(circle at 0 0, transparent 26px, #FFFFFF 26.5px); pointer-events: none; }
+    .footer-bottom-notch::after { content: ""; position: absolute; bottom: 0; left: -26px; width: 26px; height: 26px; background: radial-gradient(circle at 0 0, transparent 26px, #FFFFFF 26.5px); pointer-events: none; }
+    .footer-left-legal { position: absolute; left: clamp(26px, 5vw, 60px); bottom: 26px; display: flex; gap: 18px; font-size: 12.5px; color: #7B8498; }
+
+    /* Modals */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(12, 13, 18, 0.72); backdrop-filter: blur(8px); z-index: 2500; align-items: center; justify-content: center; padding: 20px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: min(520px, 100%); background: #FFFFFF; color: var(--ink); border-radius: 26px; padding: 28px; box-shadow: var(--sh-deep); animation: fadeUp 0.28s var(--ease-expo); }
+    .form-input { width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 14px; outline: none; margin-bottom: 12px; }
+    .form-input:focus { border-color: var(--royal-bright); background: #FFFFFF; }
+    .city-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); }
+    .city-pill.active { background: var(--royal); color: #FFFFFF; border-color: var(--royal); }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      body { padding-bottom: 88px; }
+      .navbar-wrap { position: absolute; padding-top: 12px; transform: none !important; }
+      .navbar-wrap.scrolled .navbar { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; color: #FFFFFF; max-width: 1240px; padding: 0 12px; }
+      .navbar-wrap.scrolled .brand-stroke { stroke: #FFFFFF; }
+      .nav-links, .nav-login-group { display: none; }
+      .nav-mob-login { display: inline-flex; }
+      .floating-bottom-dock { display: inline-flex; }
+
+      .academy-hero { height: auto; min-height: 92dvh; max-height: none; padding-top: 90px; }
+      .hero-stage-grid { grid-template-columns: 1fr; gap: 0; }
+      .hero-wing-left, .hero-wing-right, .hero-icon-float { display: none; }
+      .hero-arch-col { min-height: 270px; }
+      .arch-backdrop { height: 270px; width: min(325px, 92%); }
+
+      .pricing-grid-3 { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+      .sb-top-grid, .sim-inner-grid, .to-grid, .product-bento { grid-template-columns: 1fr; }
+      .sim-col-left { border-right: none; border-bottom: 1px solid var(--line); }
+      .to-main { border-right: none; }
+      .to-sidebar { display: none; }
+      .to-mob-bar { display: flex; }
+      .footer-inner-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .hero-h1 { font-size: 34px; }
+      .hero-sub { font-size: 14px; margin-bottom: 22px; }
+      .sb-sub-grid, .to-summary-strip, .form-cards, .subtest-lamps, .timeline-legend { grid-template-columns: 1fr; }
+      .to-main, .sim-col-left, .sim-col-right, .chart-header-bar { padding: 20px 16px; }
+      .footer-top-notch { position: static; background: transparent; padding: 0 0 14px; justify-content: flex-start; }
+      .footer-top-notch::before, .footer-top-notch::after,
+      .footer-bottom-notch::before, .footer-bottom-notch::after { display: none; }
+      .notched-footer-card { padding: 34px 22px 32px; border-radius: 26px; }
+      .footer-inner-grid { grid-template-columns: 1fr; gap: 24px; }
+      .footer-bottom-notch { position: static; background: transparent; padding: 16px 4px 0; text-align: center; }
+      .footer-left-legal { position: static; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Dynamic Island Toast Notification -->
+  <div class="di-toast" id="diToast" role="status" aria-live="polite">
+    <span class="di-icon">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </span>
+    <span id="diToastMsg">Skor proyeksi berhasil disinkronkan.</span>
+  </div>
+
+  <!-- Smart Auto-Hide Navbar (Desktop) -->
+  <header class="navbar-wrap" id="navbarWrap">
+    <nav class="navbar" aria-label="Navigasi utama">
+      <a href="#beranda" class="brand" aria-label="DaftarTO Beranda">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="30" height="30" rx="8" class="brand-stroke" stroke-width="2.6" />
+          <path d="M11 11H18.2C22.066 11 25.2 14.134 25.2 18C25.2 21.866 22.066 25 18.2 25H11V11Z" class="brand-stroke" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M15.5 18H26.5" stroke="#FA7A26" stroke-width="2.6" stroke-linecap="round" />
+          <circle cx="15.5" cy="18" r="2.2" fill="#FA7A26" />
+        </svg>
+        <span>DaftarTO</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#paket" data-nav="paket">Paket Harga</a></li>
+        <li><a href="#mini-to" data-nav="mini-to">Mini Try Out</a></li>
+        <li><a href="#simulator" data-nav="simulator">Analisis &amp; Simulator</a></li>
+        <li><a href="#fasilitas" data-nav="fasilitas">Fasilitas</a></li>
+        <li><a href="#faq" data-nav="faq">FAQ</a></li>
+      </ul>
+
+      <button type="button" class="nav-login-group open-reg-modal" data-plan="Akun Gratis DaftarTO">
+        <span class="nav-login-btn">Masuk</span>
+        <span class="nav-login-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="nav-mob-login open-reg-modal" data-plan="Akun Gratis DaftarTO">Masuk</button>
+    </nav>
+  </header>
+
+  <!-- Single Icon-Only Floating Bottom Dock (Mobile & Tablet <= 1024px) -->
+  <nav class="floating-bottom-dock" id="floatingBottomDock" aria-label="Navigasi cepat">
+    <a href="#beranda" class="dock-icon-btn active" data-bnav="beranda" aria-label="Beranda">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a href="#paket" class="dock-icon-btn" data-bnav="paket" aria-label="Paket Harga">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </a>
+    <a href="#mini-to" class="dock-icon-btn" data-bnav="mini-to" aria-label="Mini Try Out">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </a>
+    <a href="#simulator" class="dock-icon-btn" data-bnav="simulator" aria-label="Analisis dan Simulator">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a href="#kontak" class="dock-icon-btn" data-bnav="kontak" aria-label="Kontak">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    </a>
+  </nav>
+
+  <!-- ========================================================================
+       SECTION 1: CALIBRATED 100dvh ANIMATED ROYAL BLUE GRID HERO
+       ======================================================================== -->
+  <section class="academy-hero royal-grid-animated" id="beranda">
+    <div class="container hero-inner-flex">
+      <div class="hero-center">
+        <h1 class="hero-h1 hero-anim">
+          Ukur Peluang Lolos,<br />
+          Taklukkan <span class="blaze-accent">Ujian CAT</span>
+        </h1>
+        <p class="hero-sub hero-anim" id="heroSubDesc">
+          Simulasi CAT standar BKN dengan proyeksi skala 550, bedah bobot TKP 5–1, dan grafik posisi 3x formasi.
+        </p>
+
+        <div class="hero-cta-pair hero-anim">
+          <a href="#mini-to" class="btn btn-blaze" style="padding:13px 26px;font-size:14.5px;">Mulai Mini Try Out</a>
+          <a href="#simulator" class="btn-blaze-circle" aria-label="Buka Analisis dan Simulator">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-stage-grid">
+        <div class="hero-wing-left hero-anim">
+          <div>
+            <span class="wing-quote-mark">“</span>
+            <p class="wing-quote-text">
+              Latihan berbasis bobot asli dan ritme waktu—bukan sekadar menebak jawaban.
+            </p>
+          </div>
+          <div>
+            <div class="wing-anchor-num tabular">110 Soal</div>
+            <div class="wing-anchor-sub">100 Menit · Format Resmi BKN</div>
+          </div>
+        </div>
+
+        <div class="hero-arch-col hero-anim">
+          <div class="hero-icon-float hif-1">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          </div>
+          <div class="hero-icon-float hif-2">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+          </div>
+          <div class="hero-icon-float hif-3">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          </div>
+          <div class="hero-icon-float hif-4">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+
+          <div class="arch-backdrop">
+            <img
+              src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=85"
+              alt="Peserta seleksi belajar bersama DaftarTO"
+              class="arch-photo"
+            />
+            <div class="arch-caption">
+              <div>
+                <div style="font-size:9.5px;color:#FFA266;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Ambang Batas SKD</div>
+                <div class="tabular" style="font-size:12px;font-weight:700;color:#FFFFFF;">TWK 65 · TIU 80 · TKP 166</div>
+              </div>
+              <span style="font-size:10.5px;font-weight:800;color:#FFFFFF;background:var(--blaze);padding:4px 9px;border-radius:999px;">Skala 550</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-wing-right hero-anim">
+          <div class="wing-proof-card">
+            <div class="wing-stars" id="heroWingStars">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p id="heroWingQuote" style="font-size:12.5px;line-height:1.52;color:rgba(255,255,255,0.92);">
+              “Bedah bobot TKP 5–1 menaikkan skor TKP saya dari 174 ke 201 dalam 3 sesi latihan.”
+            </p>
+            <div class="wing-author-row">
+              <div class="wing-av" id="heroWingAv">RP</div>
+              <div>
+                <strong id="heroWingName" style="display:block;font-size:12.5px;color:#FFFFFF;">Raka Pratama</strong>
+                <span id="heroWingRole" style="font-size:11px;color:#FFA266;">Skor SKD 438 / 550</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Single-Row Exam Tracks Strip -->
+  <div class="tracks-strip" aria-label="Jalur seleksi di DaftarTO">
+    <div class="container">
+      <div class="tracks-strip-inner" id="tracksStrip">
+        <button type="button" class="strip-track-item live active" data-track="CPNS"><span class="strip-dot"></span><span>CPNS SKD 2026</span><span class="strip-sub">Aktif</span></button>
+        <button type="button" class="strip-track-item" data-track="SKB"><span class="strip-dot"></span><span>CPNS SKB Formasi</span><span class="strip-sub">Kurasi</span></button>
+        <button type="button" class="strip-track-item" data-track="UTBK"><span class="strip-dot"></span><span>UTBK-SNBT IRT</span><span class="strip-sub">Segera</span></button>
+        <button type="button" class="strip-track-item" data-track="BUMN"><span class="strip-dot"></span><span>BUMN AKHLAK</span><span class="strip-sub">Roadmap</span></button>
+        <button type="button" class="strip-track-item" data-track="KEDINASAN"><span class="strip-dot"></span><span>Kedinasan</span><span class="strip-sub">Roadmap</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SECTION 2: 3 PAKET TRY OUT SKD (1, 3, 10 PAKET · MASA AKTIF 1 TAHUN)
+       ======================================================================== -->
+  <section class="sec-pad" id="paket">
+    <div class="container">
+      <div class="sec-head center">
+        <div class="sec-kicker">Paket Try Out CPNS SKD 2026</div>
+        <h2 class="sec-h2">Sekali Bayar, Pembahasan Aktif 1 Tahun</h2>
+        <p class="sec-lead">Setelah selesai mengerjakan, soal, kunci, dan bobot 5–1 TKP bisa dibuka ulang kapan saja selama 1 musim seleksi penuh.</p>
+      </div>
+
+      <div class="pricing-grid-3">
+        <!-- Tier 1: Paket Satuan -->
+        <article class="tier-card">
+          <div>
+            <div class="tier-top-bar">
+              <span style="font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Paket Satuan</span>
+              <span class="tag tag-pass">Hemat 80%</span>
+            </div>
+            <h3 style="font-size:22px;font-weight:800;letter-spacing:-0.025em;margin-bottom:8px;">1 Paket Full CAT</h3>
+            <div class="tier-strike tabular">Rp50.000</div>
+            <div class="tier-price-row">
+              <span class="tier-price tabular">Rp10.000</span>
+            </div>
+            <div class="tier-unit">110 Soal · Masa aktif 1 tahun (1 musim seleksi)</div>
+
+            <ul class="tier-list">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>1 sesi penuh 110 soal / 100 menit standar BKN</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Pembahasan kunci &amp; bobot 5–1 TKP bisa dibuka ulang kapan saja</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Pemeringkatan nasional real-time</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Cocok untuk uji coba format CAT penuh pertama</span></li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-outline open-reg-modal" data-plan="1 Paket Full CAT — Rp10.000 (Akses 1 Tahun)" style="width:100%;">Pilih 1 Paket</button>
+        </article>
+
+        <!-- Tier 2: Bundling 3 Paket (Featured) -->
+        <article class="tier-card featured">
+          <div>
+            <div class="tier-top-bar">
+              <span style="font-size:12.5px;font-weight:800;color:#FFA266;text-transform:uppercase;letter-spacing:0.05em;">Bundling Hemat</span>
+              <span style="font-size:11px;font-weight:800;background:var(--blaze);color:#FFFFFF;padding:4px 10px;border-radius:8px;">Beli 2 Gratis 1</span>
+            </div>
+            <h3 style="font-size:22px;font-weight:800;letter-spacing:-0.025em;margin-bottom:8px;">3 Paket Full CAT</h3>
+            <div class="tier-strike tabular">Rp150.000</div>
+            <div class="tier-price-row">
+              <span class="tier-price tabular">Rp25.000</span>
+              <span style="font-size:12px;color:#FFA266;font-weight:700;">Rp8.300 / paket</span>
+            </div>
+            <div class="tier-unit">330 Soal Terkurasi · Masa aktif 1 tahun penuh</div>
+
+            <ul class="tier-list">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FA7A26" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>3 paket penuh berbeda (330 soal HOTS terbaru)</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FA7A26" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Review pembahasan &amp; riwayat skor aktif selama 1 tahun</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FA7A26" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Grafik kenaikan skor &amp; rapor kelemahan per bab</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FA7A26" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Pemeringkatan kluster instansi &amp; nasional</span></li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-blaze open-reg-modal" data-plan="Bundling 3 Paket Full CAT — Rp25.000 (Akses 1 Tahun)" style="width:100%;">Ambil 3 Paket Sekarang</button>
+        </article>
+
+        <!-- Tier 3: Paket Pejuang Intensif (10 Paket) -->
+        <article class="tier-card">
+          <div>
+            <div class="tier-top-bar">
+              <span style="font-size:12.5px;font-weight:800;color:var(--royal-bright);text-transform:uppercase;letter-spacing:0.05em;">Pejuang Intensif</span>
+              <span class="tag tag-warn">Paling Puas · -87%</span>
+            </div>
+            <h3 style="font-size:22px;font-weight:800;letter-spacing:-0.025em;margin-bottom:8px;">10 Paket Full CAT</h3>
+            <div class="tier-strike tabular">Rp500.000</div>
+            <div class="tier-price-row">
+              <span class="tier-price tabular">Rp65.000</span>
+              <span style="font-size:12px;color:var(--royal-bright);font-weight:700;">Cuma Rp6.500 / paket</span>
+            </div>
+            <div class="tier-unit">1.100 Soal Lengkap · Masa aktif 1 tahun penuh</div>
+
+            <ul class="tier-list">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>10 paket simulasi penuh (1.100 soal tanpa pengulangan)</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Seluruh pembahasan &amp; bobot TKP 5–1 terbuka ulang 1 tahun</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Latihan rutin mingguan sampai stamina 100 menit stabil</span></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" style="flex-shrink:0;margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg><span>Akses prioritas modul SKB, UTBK, &amp; BUMN saat rilis</span></li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-royal open-reg-modal" data-plan="Paket Pejuang Intensif 10 Paket — Rp65.000 (Akses 1 Tahun)" style="width:100%;">Ambil 10 Paket</button>
+        </article>
+      </div>
+
+      <!-- Payment Trust Strip -->
+      <div class="payment-trust-strip">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span style="font-size:13px;font-weight:700;color:var(--ink);">Aktivasi Otomatis &amp; Instan via:</span>
+        </div>
+        <div class="pay-methods">
+          <span class="pay-item">QRIS</span>
+          <span class="pay-item">GoPay</span>
+          <span class="pay-item">OVO</span>
+          <span class="pay-item">DANA</span>
+          <span class="pay-item">Virtual Account Bank</span>
+        </div>
+      </div>
+
+      <!-- Compact Other Exam Tracks Waitlist Banner -->
+      <div class="waitlist-banner">
+        <div>
+          <strong style="font-size:14.5px;display:block;color:var(--ink);">Sedang mengincar CPNS SKB, UTBK-SNBT (IRT), BUMN AKHLAK, atau Kedinasan?</strong>
+          <span style="font-size:13px;color:var(--ink-2);">Bank soal sedang dalam tahap kalibrasi. Daftar tunggu sekarang untuk mendapatkan notifikasi rilis perdana.</span>
+        </div>
+        <button type="button" class="btn btn-outline open-reg-modal" data-plan="Daftar Tunggu Jalur SKB / UTBK / BUMN / Kedinasan" style="padding:9px 18px;font-size:13px;">Gabung Daftar Tunggu →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 3: MINI TRY OUT 15 SOAL + SPLASH CALCULATION + SCOREBOARD
+       ======================================================================== -->
+  <div class="focus-backdrop" id="focusBackdrop"></div>
+
+  <!-- Creative Diagnostic Calculation Splash Overlay -->
+  <div class="calc-splash" id="calcSplash" aria-live="polite">
+    <button type="button" class="splash-skip" id="splashSkipBtn">Lewati</button>
+    <div class="splash-core">
+      <div class="splash-orbital">
+        <div class="orbital-ring"></div>
+        <div class="orbital-ring-inner"></div>
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="30" height="30" rx="8" stroke="#FFFFFF" stroke-width="2.5" />
+          <path d="M11 11H18.2C22.066 11 25.2 14.134 25.2 18C25.2 21.866 22.066 25 18.2 25H11V11Z" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" />
+          <path d="M15.5 18H26.5" stroke="#FA7A26" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div id="splashStepLabel" style="font-size:13px;font-weight:700;color:#93C5FD;letter-spacing:0.05em;text-transform:uppercase;">
+        Memindai 15 Jawaban &amp; Bobot TKP 5–1...
+      </div>
+
+      <div class="splash-odometer tabular" id="splashOdometer">000</div>
+
+      <div id="splashSubBreakdown" class="tabular" style="font-size:13.5px;color:#CBD5E1;font-weight:600;">
+        TWK 0 · TIU 0 · TKP 0
+      </div>
+
+      <div class="splash-progress-track">
+        <div class="splash-progress-fill" id="splashProgressFill"></div>
+      </div>
+
+      <div class="splash-verdict-stamp" id="splashVerdictStamp">MEMENUHI AMBANG BATAS</div>
+    </div>
+  </div>
+
+  <section class="to-section sec-pad" id="mini-to">
+    <div class="container">
+      <div class="sec-head center">
+        <div class="sec-kicker">Diagnostik Gratis Tanpa Login</div>
+        <h2 class="sec-h2">Mini Try Out SKD — 15 Soal</h2>
+        <p class="sec-lead">5 TWK, 5 TIU, dan 5 TKP standar CAT. Selesaikan untuk melihat animasi kalkulasi proyeksi 550 dan posisi skormu di grafik.</p>
+      </div>
+
+      <!-- Diagnostic Scoreboard Card (Revealed After Splash) -->
+      <div class="scoreboard-card" id="toResultCard">
+        <div class="sb-top-grid">
+          <div class="sb-hero-col">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#93C5FD;text-transform:uppercase;letter-spacing:0.06em;">Rapor Proyeksi CAT</div>
+              <div class="tabular" style="font-size:50px;font-weight:800;letter-spacing:-0.045em;line-height:1;margin:8px 0 8px;">
+                <span id="resTotal">0</span><span style="font-size:18px;font-weight:600;color:#93C5FD;"> / 550</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="tag" id="resAllChip" style="background:rgba(255,255,255,0.16);color:#FFFFFF;">Belum Penuhi PG</span>
+                <span class="tag" id="resPercentileChip" style="background:rgba(242,101,19,0.28);color:#FFA266;">Estimasi Persentil</span>
+              </div>
+            </div>
+            <div style="font-size:12.5px;color:#CBD5E1;line-height:1.5;">
+              Skor mini dikalikan ×6 (TWK), ×7 (TIU), ×9 (TKP) dan otomatis masuk ke Grafik &amp; Simulator Formasi di bawah.
+            </div>
+          </div>
+
+          <div class="sb-detail-col">
+            <div class="sb-sub-grid">
+              <div class="sb-sub-tile">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:12.5px;">TWK</strong>
+                  <span class="tag" id="resTwkChip" style="font-size:10.5px;">PG 65</span>
+                </div>
+                <div class="tabular" style="font-size:28px;font-weight:800;line-height:1;" id="resTwk">0</div>
+                <div class="sb-bar-wrap">
+                  <div class="sb-bar-fill" id="resTwkBar" style="width:0%;"></div>
+                  <div class="sb-pg-tick" style="left:43.3%;" title="Batas PG 65"></div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);" id="resTwkMini">Mini 0/25 · Batas 65</div>
+              </div>
+
+              <div class="sb-sub-tile">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:12.5px;">TIU</strong>
+                  <span class="tag" id="resTiuChip" style="font-size:10.5px;">PG 80</span>
+                </div>
+                <div class="tabular" style="font-size:28px;font-weight:800;line-height:1;" id="resTiu">0</div>
+                <div class="sb-bar-wrap">
+                  <div class="sb-bar-fill" id="resTiuBar" style="width:0%;"></div>
+                  <div class="sb-pg-tick" style="left:45.7%;" title="Batas PG 80"></div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);" id="resTiuMini">Mini 0/25 · Batas 80</div>
+              </div>
+
+              <div class="sb-sub-tile">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:12.5px;">TKP</strong>
+                  <span class="tag" id="resTkpChip" style="font-size:10.5px;">PG 166</span>
+                </div>
+                <div class="tabular" style="font-size:28px;font-weight:800;line-height:1;" id="resTkp">0</div>
+                <div class="sb-bar-wrap">
+                  <div class="sb-bar-fill" id="resTkpBar" style="width:0%;"></div>
+                  <div class="sb-pg-tick" style="left:73.8%;" title="Batas PG 166"></div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);" id="resTkpMini">Mini 0/25 · Batas 166</div>
+              </div>
+            </div>
+
+            <div class="sb-action-row">
+              <span style="font-size:13px;color:var(--ink-2);font-weight:500;">Mode pembahasan bobot 5–1 aktif di seluruh 15 soal.</span>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="#simulator" class="btn btn-blaze" style="padding:10px 20px;font-size:13px;">Lihat Posisi di Grafik →</a>
+                <button type="button" class="btn btn-outline" id="toResetTopBtn" style="padding:10px 18px;font-size:13px;">Ulangi Mini TO</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Subtest Switcher Cards -->
+      <div class="to-summary-strip" id="toSubStrip">
+        <button type="button" class="to-sub-card active" data-jump="0" data-sub="TWK">
+          <div style="text-align:left;"><div style="font-size:11px;font-weight:700;color:var(--muted);">Subtes 1</div><strong style="font-size:14.5px;">TWK (1–5)</strong></div>
+          <span class="tabular" id="subProgTwk" style="font-size:14px;font-weight:800;">0 / 5</span>
+        </button>
+
+        <button type="button" class="to-sub-card" data-jump="5" data-sub="TIU">
+          <div style="text-align:left;"><div style="font-size:11px;font-weight:700;color:var(--muted);">Subtes 2</div><strong style="font-size:14.5px;">TIU (6–10)</strong></div>
+          <span class="tabular" id="subProgTiu" style="font-size:14px;font-weight:800;color:var(--royal-bright);">0 / 5</span>
+        </button>
+
+        <button type="button" class="to-sub-card" data-jump="10" data-sub="TKP">
+          <div style="text-align:left;"><div style="font-size:11px;font-weight:700;color:var(--muted);">Subtes 3</div><strong style="font-size:14.5px;">TKP (11–15)</strong></div>
+          <span class="tabular" id="subProgTkp" style="font-size:14px;font-weight:800;color:var(--blaze);">0 / 5</span>
+        </button>
+      </div>
+
+      <!-- CAT Arena Shell -->
+      <div class="to-shell" id="toShell">
+        <div class="to-topbar">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span class="tabular" id="toMetaLabel" style="font-size:14px;font-weight:800;color:var(--royal);">Pertanyaan 1 dari 15 — TWK</span>
+            <span id="toTopicLabel" style="font-size:12.5px;color:var(--muted);font-weight:600;">Pilar Negara dan UUD 1945</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="tabular" style="font-size:13px;font-weight:600;color:var(--ink-2);">Terjawab <strong id="toAnsweredCount" style="color:var(--ink);">0/15</strong></span>
+            <div class="to-timer tabular" id="toTimerBox">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14" stroke-linecap="round"/></svg>
+              <span id="toTimerText">12:00</span>
+            </div>
+            <button type="button" class="btn btn-outline" id="toFocusBtn" style="padding:7px 14px;font-size:12.5px;">Mode Fokus</button>
+          </div>
+        </div>
+
+        <div class="to-grid">
+          <div class="to-main">
+            <p id="toQuestionText" style="font-size:16.5px;font-weight:600;line-height:1.65;color:var(--ink);margin-bottom:20px;"></p>
+
+            <div class="to-options" id="toOptionsList"></div>
+
+            <div class="to-explanation" id="toExplanationBox">
+              <div style="font-size:12px;font-weight:800;color:var(--royal);margin-bottom:4px;">Pembahasan &amp; Kunci</div>
+              <span id="toExplanationText"></span>
+            </div>
+
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="btn btn-outline" id="toFlagBtn" style="padding:9px 16px;font-size:13px;">Ragu-ragu</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline" id="toPrevBtn" style="padding:10px 18px;font-size:13.5px;">Sebelumnya</button>
+                <button type="button" class="btn btn-dark" id="toNextBtn" style="padding:10px 22px;font-size:13.5px;">Simpan &amp; Lanjut</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="to-sidebar">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:12px;">
+                <span>Navigasi Soal</span>
+                <span class="tabular" id="toSideCounter" style="color:var(--muted);">1 / 15</span>
+              </div>
+              <div class="num-matrix" id="toDesktopMatrix"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px;color:var(--ink-2);padding-top:12px;border-top:1px solid var(--line);">
+                <span>Biru: Terjawab</span><span>Oranye: Ragu</span>
+                <span>Putih: Kosong</span><span>Gelap: Aktif</span>
+              </div>
+            </div>
+
+            <div style="padding-top:14px;border-top:1px solid var(--line);">
+              <button type="button" class="btn btn-blaze" id="toSubmitSideBtn" style="width:100%;padding:12px 18px;margin-bottom:8px;">Selesai &amp; Hitung</button>
+              <p style="font-size:11.5px;color:var(--muted);line-height:1.48;">Tekan Selesai untuk memulai kalkulasi proyeksi skala 550.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="to-mob-bar">
+          <button type="button" class="btn btn-outline" id="openSheetBtn" style="padding:9px 15px;font-size:12.5px;">Daftar Soal (0/15)</button>
+          <button type="button" class="btn btn-blaze" id="toSubmitMobBtn" style="padding:9px 18px;font-size:12.5px;">Selesai &amp; Hitung</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile Bottom Sheet Drawer -->
+  <div class="sheet-bg" id="toSheetBg">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <strong style="font-size:16px;">Navigasi 15 Soal</strong>
+        <span class="tabular" id="sheetCounter" style="font-size:13px;color:var(--muted);">0 terjawab</span>
+      </div>
+      <div class="num-matrix" id="toMobileMatrix"></div>
+      <button type="button" class="btn btn-dark" id="closeSheetBtn" style="width:100%;margin-top:8px;">Tutup Daftar Soal</button>
+    </div>
+  </div>
+
+  <!-- === PASTE BAGIAN 2/2 TEPAT DI BAWAH BARIS INI === -->
+
+  <!-- ========================================================================
+       SECTION 4: LIVE SCORE CURVE + HORIZONTAL ZONE METER + SIMULATOR
+       ======================================================================== -->
+  <section class="sec-pad" id="simulator" style="background:#FFFFFF;">
+    <div class="container">
+      <div class="sec-head" style="max-width:740px;">
+        <div class="sec-kicker">Analisis Skor &amp; Kalkulator Formasi</div>
+        <h2 class="sec-h2">Posisi Skormu vs <span class="text-blaze italic">Zona 3x Formasi.</span></h2>
+        <p class="sec-lead">Pilih skenario cepat, geser skor manual, atau tarik hasil Mini Try Out untuk membaca posisi nilaimu terhadap Batas PG 311 dan Target Formasi secara langsung.</p>
+      </div>
+
+      <div class="command-hub-card">
+        <!-- Dedicated Header Bar Above Chart (Zero Overlap with SVG Lines) -->
+        <div class="chart-header-bar">
+          <div class="preset-bar" id="presetBar">
+            <span style="font-size:12px;font-weight:700;color:#94A3B8;margin-right:2px;">Skenario:</span>
+            <button type="button" class="preset-btn" data-preset="pemula">Pemula · 298</button>
+            <button type="button" class="preset-btn" data-preset="nyaris">Nyaris · 368</button>
+            <button type="button" class="preset-btn" data-preset="aman">Zona Aman · 435</button>
+            <button type="button" class="preset-btn" id="pullToScoreBtn" style="display:none;border-color:#60A5FA;color:#93C5FD;">Tarik Mini TO</button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+            <div style="text-align:right;">
+              <div style="font-size:10.5px;font-weight:700;color:#93C5FD;text-transform:uppercase;letter-spacing:0.05em;" id="chartHeaderTag">Simulasi Aktif</div>
+              <div class="tabular" style="font-size:22px;font-weight:800;line-height:1.1;" id="chartHeaderScore">400 <span style="font-size:13px;font-weight:600;color:#94A3B8;">/ 550</span></div>
+            </div>
+            <span class="tag" id="chartHeaderPercentile" style="background:rgba(242,101,19,0.22);color:#FFA266;padding:6px 12px;">Top 18% Kluster</span>
+          </div>
+        </div>
+
+        <!-- Clean Live SVG Curve Canvas -->
+        <div class="live-chart-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;font-weight:700;color:var(--ink-2);">
+            <span id="chartHeaderDelta" style="color:var(--ink);">Kurang 5 poin menuju zona aman Kementerian Teknis (405)</span>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:2px;background:#1E3A8A;"></span>Batas PG 311</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:2px;background:#F26513;"></span>Target Formasi</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:#2563EB;"></span>Skormu</span>
+            </div>
+          </div>
+
+          <div class="growth-canvas">
+            <svg class="growth-svg" viewBox="0 0 1100 290" preserveAspectRatio="none" aria-label="Grafik posisi skor SKD terhadap ambang batas">
+              <defs>
+                <linearGradient id="liveAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#F26513" stop-opacity="0.36" />
+                  <stop offset="65%" stop-color="#2563EB" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.01" />
+                </linearGradient>
+                <linearGradient id="liveStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1E3A8A" />
+                  <stop offset="55%" stop-color="#2563EB" />
+                  <stop offset="100%" stop-color="#F26513" />
+                </linearGradient>
+              </defs>
+
+              <line x1="0" y1="265" x2="1100" y2="265" stroke="rgba(15,19,34,0.1)" stroke-width="1.5" />
+
+              <!-- Threshold Line 1: PG 311 -->
+              <line id="svgPgLine" x1="0" y1="138" x2="1100" y2="138" stroke="#1E3A8A" stroke-opacity="0.4" stroke-width="1.6" stroke-dasharray="6 6" />
+              <text id="svgPgLabel" x="14" y="130" fill="#1E3A8A" font-size="11.5" font-weight="800">Batas Minimum PG 311</text>
+
+              <!-- Threshold Line 2: Target Formasi -->
+              <line id="svgTargetLine" x1="0" y1="98" x2="1100" y2="98" stroke="#F26513" stroke-opacity="0.62" stroke-width="1.8" stroke-dasharray="6 5" />
+              <text id="svgTargetLabel" x="14" y="90" fill="#C44606" font-size="11.5" font-weight="800">Target 3x Formasi: 405</text>
+
+              <!-- Dynamic Filled Area & Curve -->
+              <path id="liveAreaPath" fill="url(#liveAreaGrad)" d="" />
+              <path id="liveLinePath" fill="none" stroke="url(#liveStrokeGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="" />
+              <path id="liveProjPath" fill="none" stroke="#F26513" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round" d="" />
+
+              <!-- Anchors -->
+              <circle cx="220" cy="144" r="6" fill="#FFFFFF" stroke="#4B5568" stroke-width="3" />
+              <text x="220" y="165" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700">Sesi #1 (298)</text>
+
+              <circle id="svgUserPulse" cx="680" cy="100" r="16" fill="#2563EB" opacity="0.18" />
+              <circle id="svgUserDot" cx="680" cy="100" r="8.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="4" />
+              <text id="svgUserText" x="680" y="80" text-anchor="middle" fill="#0F1322" font-size="12.5" font-weight="800">Skormu: 400</text>
+
+              <circle id="svgGoalDot" cx="1010" cy="98" r="7" fill="#F26513" stroke="#FFFFFF" stroke-width="3" />
+              <text id="svgGoalText" x="1010" y="80" text-anchor="middle" fill="#C44606" font-size="11.5" font-weight="800">Target 405</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Simulator Controls & Clear Horizontal Zone Meter -->
+        <div class="sim-inner-grid">
+          <div class="sim-col-left">
+            <div style="font-size:13.5px;font-weight:800;margin-bottom:12px;">Kluster Instansi Tujuan</div>
+            <div class="form-cards" id="formationCards"></div>
+
+            <div style="padding-top:18px;border-top:1px solid var(--line);">
+              <div style="font-size:13.5px;font-weight:800;margin-bottom:14px;">Geser Skor Subtes</div>
+
+              <div style="margin-bottom:15px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
+                  <span style="font-weight:600;color:var(--ink-2);">TWK (Batas 65)</span>
+                  <strong class="tabular" id="lblTwk">100 / 150</strong>
+                </div>
+                <input type="range" class="clean-range" id="rngTwk" min="0" max="150" step="5" value="100" />
+              </div>
+
+              <div style="margin-bottom:15px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
+                  <span style="font-weight:600;color:var(--ink-2);">TIU (Batas 80)</span>
+                  <strong class="tabular" id="lblTiu">115 / 175</strong>
+                </div>
+                <input type="range" class="clean-range" id="rngTiu" min="0" max="175" step="5" value="115" />
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
+                  <span style="font-weight:600;color:var(--ink-2);">TKP (Batas 166)</span>
+                  <strong class="tabular" id="lblTkp">185 / 225</strong>
+                </div>
+                <input type="range" class="clean-range" id="rngTkp" min="0" max="225" step="1" value="185" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-col-right">
+            <!-- Crystal-Clear Horizontal Zone Meter (Replaces Confusing Circular Gauge) -->
+            <div class="zone-meter-box">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <div id="simFormTitle" style="font-size:12px;font-weight:700;color:var(--muted);">Kementerian Teknis</div>
+                  <div class="tabular" style="font-size:36px;font-weight:800;letter-spacing:-0.04em;line-height:1.05;margin-top:2px;">
+                    <span id="simTotalVal">400</span><span id="simTargetSuffix" style="font-size:15px;font-weight:600;color:var(--muted);"> / 405</span>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <span class="tag tag-warn" id="simVerdictChip">Lolos PG · Kurang 5 Poin</span>
+                  <div id="simPercentileTxt" style="font-size:12px;font-weight:700;color:var(--royal);margin-top:5px;">Estimasi masuk 18% teratas</div>
+                </div>
+              </div>
+
+              <!-- 3-Zone Horizontal Bar (0 -> 311 -> Target -> 550) -->
+              <div class="zone-bar-track">
+                <div class="zone-seg fail" id="zSegFail" style="width:56.5%;"></div>
+                <div class="zone-seg trap" id="zSegTrap" style="width:17.1%;"></div>
+                <div class="zone-seg safe" id="zSegSafe" style="width:26.4%;"></div>
+                <div class="zone-pin" id="zonePin" style="left:72.7%;">
+                  <span class="zone-pin-tag tabular" id="zonePinTag">400</span>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--muted);">
+                <span>0 · Gugur</span>
+                <span style="color:var(--blaze-deep);">311 · Rawan Tergeser</span>
+                <span style="color:var(--royal-bright);" id="zoneSafeLabel">405+ · Zona Aman 3x</span>
+              </div>
+
+              <!-- 3 Instant Subtest Status Lamps -->
+              <div class="subtest-lamps" id="subtestLamps"></div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+              <div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">Langkah Taktis Terdekat</div>
+              <div id="simStrategies" style="display:flex;flex-direction:column;gap:7px;"></div>
+            </div>
+
+            <div style="padding-top:14px;border-top:1px solid var(--line);">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <strong>Alokasi 100 Menit CAT</strong>
+                <span style="color:var(--muted);">Urutan Disarankan</span>
+              </div>
+              <div class="timeline-bar" id="simTimeBar"></div>
+              <div class="timeline-legend" id="simTimeLegend"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 5: CONCRETE PRODUCT BENTO ("APA YANG KAMU DAPAT SETELAH DAFTAR")
+       ======================================================================== -->
+  <section class="sec-pad" id="fasilitas" style="background:var(--surface);border-top:1px solid var(--line);">
+    <div class="container">
+      <div class="sec-head center">
+        <div class="sec-kicker">Fasilitas Akun DaftarTO</div>
+        <h2 class="sec-h2">Apa yang Kamu Dapat Setelah Daftar</h2>
+        <p class="sec-lead">Empat alat utama di dalam dasbor akunmu untuk mengubah latihan biasa menjadi skor tembus SKB.</p>
+      </div>
+
+      <div class="product-bento">
+        <!-- Card 1: Layar CAT Anti-Distraksi -->
+        <article class="pb-card royal">
+          <div>
+            <span style="font-size:11.5px;font-weight:800;color:#FFA266;letter-spacing:0.06em;text-transform:uppercase;">Simulasi Nyata</span>
+            <h3 style="font-size:23px;font-weight:800;margin:6px 0 8px;line-height:1.2;">Layar CAT Anti-Distraksi</h3>
+            <p style="font-size:13.5px;color:#CBD5E1;line-height:1.58;">Tampilan ujian bersih dengan hitung mundur 100 menit, tandai Ragu-ragu, dan navigasi nomor cepat seperti ruang ujian BKN.</p>
+          </div>
+          <div class="pb-mini-ui">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:10px;color:#93C5FD;">
+              <strong>Sesi Full CAT · Soal 42 / 110</strong>
+              <span class="tabular" style="background:var(--blaze);color:#FFFFFF;padding:2px 9px;border-radius:999px;font-weight:800;">58:14</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;" class="tabular">
+              <span style="padding:6px 0;text-align:center;border-radius:7px;background:rgba(59,130,246,0.35);font-size:11px;font-weight:700;">40</span>
+              <span style="padding:6px 0;text-align:center;border-radius:7px;background:rgba(59,130,246,0.35);font-size:11px;font-weight:700;">41</span>
+              <span style="padding:6px 0;text-align:center;border-radius:7px;background:#FFFFFF;color:var(--ink);font-size:11px;font-weight:800;">42</span>
+              <span style="padding:6px 0;text-align:center;border-radius:7px;background:rgba(242,101,19,0.45);font-size:11px;font-weight:700;">43</span>
+              <span style="padding:6px 0;text-align:center;border-radius:7px;background:rgba(255,255,255,0.1);font-size:11px;font-weight:700;">44</span>
+              <span style="padding:6px 0;text-align:center;border-radius:7px;background:rgba(255,255,255,0.1);font-size:11px;font-weight:700;">45</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Rapor Kelemahan per Materi -->
+        <article class="pb-card">
+          <div>
+            <span style="font-size:11.5px;font-weight:800;color:var(--blaze);letter-spacing:0.06em;text-transform:uppercase;">Evaluasi Tajam</span>
+            <h3 style="font-size:22px;font-weight:800;margin:6px 0 8px;line-height:1.2;">Rapor Kelemahan per Materi</h3>
+            <p style="font-size:13.5px;color:var(--ink-2);line-height:1.58;">Langsung ketahuan sub-bab mana yang paling banyak membocorkan poin agar belajar berikutnya tepat sasaran.</p>
+          </div>
+          <div class="pb-mini-ui light" style="display:flex;flex-direction:column;gap:9px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>Silogisme TIU</span><span style="color:var(--crimson);">Akurasi 42%</span></div>
+              <div style="height:7px;border-radius:99px;background:#E2E8F0;"><div style="width:42%;height:100%;border-radius:99px;background:var(--crimson);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>Anti-Radikalisme TKP</span><span style="color:var(--blaze-deep);">Rata-rata 3,6 / 5</span></div>
+              <div style="height:7px;border-radius:99px;background:#E2E8F0;"><div style="width:72%;height:100%;border-radius:99px;background:var(--blaze);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;"><span>Integritas TWK</span><span style="color:var(--royal-bright);">Akurasi 90%</span></div>
+              <div style="height:7px;border-radius:99px;background:#E2E8F0;"><div style="width:90%;height:100%;border-radius:99px;background:var(--royal-bright);"></div></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Review Pembahasan Aktif 1 Tahun -->
+        <article class="pb-card">
+          <div>
+            <span style="font-size:11.5px;font-weight:800;color:var(--royal-bright);letter-spacing:0.06em;text-transform:uppercase;">Akses 1 Musim Seleksi</span>
+            <h3 style="font-size:22px;font-weight:800;margin:6px 0 8px;line-height:1.2;">Pembahasan &amp; Bobot TKP Aktif 1 Tahun</h3>
+            <p style="font-size:13.5px;color:var(--ink-2);line-height:1.58;">Setelah selesai try out, seluruh soal, alasan jawaban, dan rincian poin 5–4–3–2–1 TKP tetap bisa dibuka ulang kapan saja selama 1 tahun.</p>
+          </div>
+          <div class="pb-mini-ui light" style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:10px;background:var(--royal-soft);border:1px solid rgba(37,99,235,0.25);font-size:12px;font-weight:700;">
+              <span>Opsi A · Empati + Solusi Transparan</span>
+              <span style="color:var(--royal-bright);">5 Poin</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line);font-size:12px;color:var(--ink-2);">
+              <span>Opsi C · Pengumuman Tertulis</span>
+              <strong>4 Poin</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Pemeringkatan Formasi Nasional -->
+        <article class="pb-card royal">
+          <div>
+            <span style="font-size:11.5px;font-weight:800;color:#FFA266;letter-spacing:0.06em;text-transform:uppercase;">Tolok Ukur Nyata</span>
+            <h3 style="font-size:23px;font-weight:800;margin:6px 0 8px;line-height:1.2;">Pemeringkatan Kluster Formasi</h3>
+            <p style="font-size:13.5px;color:#CBD5E1;line-height:1.58;">Bandingkan hasil akhirmu dengan peserta lain yang mengincar kluster instansi serupa agar tahu posisi persentilmu.</p>
+          </div>
+          <div class="pb-mini-ui" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span>#1 · Raka Pratama</span><strong class="tabular" style="color:#FFA266;">438</strong></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span>#2 · Nadia Rahmawati</span><strong class="tabular" style="color:#93C5FD;">419</strong></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:7px;border-top:1px solid rgba(255,255,255,0.14);">
+              <span>Posisimu Saat Ini</span><strong class="tabular" id="bentoUserScore" style="color:#FFFFFF;">400 / 550</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 6: AUTO-RUNNING TESTIMONIALS ON ANIMATED ROYAL BLUE GRID
+       ======================================================================== -->
+  <section class="testi-marquee-sec royal-grid-animated" id="testimoni">
+    <div class="container">
+      <div class="sec-head center" style="margin-bottom:36px;">
+        <div class="sec-kicker" style="color:#FFA266;">Kisah Peserta</div>
+        <h2 class="sec-h2" style="color:#FFFFFF;">Progres Nyata Setelah Latihan Terarah</h2>
+      </div>
+    </div>
+
+    <div class="marquee-outer">
+      <div class="testi-track" id="testiMarqueeTrack"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 7: PRACTICAL FAQ ACCORDION
+       ======================================================================== -->
+  <section class="sec-pad" id="faq" style="background:var(--surface);border-bottom:1px solid var(--line);">
+    <div class="container">
+      <div class="sec-head center">
+        <div class="sec-kicker">Pertanyaan Umum</div>
+        <h2 class="sec-h2">Hal yang Sering Ditanyakan Peserta</h2>
+      </div>
+
+      <div class="faq-wrap" id="faqAccordion">
+        <div class="faq-item open">
+          <button type="button" class="faq-trigger">
+            <span>Apakah paket yang sudah dibeli dan dikerjakan bisa dibuka ulang?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <p>Bisa. Begitu selesai mengerjakan try out, seluruh soal, kunci jawaban, pembahasan, dan rincian bobot 5–1 TKP tetap tersimpan dan bisa dibuka kembali kapan saja di akunmu selama masa aktif 1 tahun.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger">
+            <span>Kenapa masa aktif paket berlaku 1 tahun, bukan selamanya?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <p>Kisi-kisi dan karakter soal seleksi CPNS berubah mengikuti regulasi terbaru di setiap musim seleksi. Masa aktif 1 tahun dirancang untuk mengawal penuh 1 musim seleksi agar kamu selalu berlatih dengan bank soal yang relevan.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger">
+            <span>Metode pembayaran apa saja yang didukung dan berapa lama aktivasinya?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <p>DaftarTO mendukung pembayaran otomatis melalui QRIS, GoPay, OVO, DANA, serta Virtual Account Bank. Begitu transaksi terverifikasi, paket try out langsung aktif instan di akunmu.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger">
+            <span>Apakah try out bisa dikerjakan lewat HP selain laptop?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <p>Sangat bisa. Antarmuka ujian DaftarTO sudah dioptimalkan untuk layar ponsel (dilengkapi Bottom Sheet daftar soal dan Mode Fokus) maupun laptop agar nyaman dikerjakan di mana saja.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger">
+            <span>Apakah tersedia paket kolektif untuk Try Out Akbar kampus atau bimbel?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-body">
+            <p>Tersedia. Hubungi tim kemitraan kami via WhatsApp atau email di footer di bawah untuk pengaturan kuota peserta massal dan pemeringkatan khusus kampus atau bimbel.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 8: MIRRORED SCULPTURAL NOTCHED DARK FOOTER (ICONS TOP-LEFT!)
+       ======================================================================== -->
+  <footer class="notched-footer-sec" id="kontak">
+    <div class="container">
+      <div class="notched-footer-wrap">
+        <!-- MIRRORED Top-Left Cutout Notch -->
+        <div class="footer-top-notch" aria-label="Kontak cepat DaftarTO">
+          <a href="https://wa.me/6281200008899?text=Halo%20Admin%20DaftarTO" target="_blank" rel="noopener noreferrer" class="notch-social-btn" aria-label="WhatsApp Admin">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </a>
+          <a href="mailto:halo@daftarto.id" class="notch-social-btn" aria-label="Email Kemitraan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><polyline points="22 6 12 13 2 6"/></svg>
+          </a>
+          <button type="button" class="notch-social-btn" id="openMapModalTop" aria-label="Lihat Peta Lokasi Pekanbaru">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </button>
+          <a href="#beranda" class="notch-social-btn" aria-label="Instagram DaftarTO">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </div>
+
+        <div class="notched-footer-card">
+          <div style="font-size:14.5px;color:#94A3B8;font-weight:500;">Simulasi CAT terukur — siap diakses kapan saja selama 1 tahun penuh.</div>
+          <h2 class="footer-big-title">Tembus 3x Formasi Bersama DaftarTO</h2>
+
+          <div class="footer-inner-grid">
+            <div>
+              <div style="font-size:14.5px;font-weight:700;margin-bottom:4px;">Aktifkan Akun &amp; Jadwal Try Out</div>
+              <div style="font-size:12.5px;color:#94A3B8;">Simpan hasil Mini Try Out &amp; terima notifikasi paket terbaru.</div>
+
+              <form class="footer-sub-bar" id="footerSubForm">
+                <input type="email" id="footerSubEmail" class="footer-sub-input" placeholder="Masukkan email aktif" required aria-label="Email pendaftaran" />
+                <button type="submit" class="btn btn-blaze" style="padding:10px 20px;font-size:13px;">Daftar</button>
+              </form>
+
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                <a href="#beranda" class="brand" style="color:#FFFFFF;">
+                  <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <rect x="3" y="3" width="30" height="30" rx="8" stroke="#FFFFFF" stroke-width="2.6" />
+                    <path d="M11 11H18.2C22.066 11 25.2 14.134 25.2 18C25.2 21.866 22.066 25 18.2 25H11V11Z" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" />
+                    <path d="M15.5 18H26.5" stroke="#FA7A26" stroke-width="2.6" stroke-linecap="round" />
+                    <circle cx="15.5" cy="18" r="2.2" fill="#FA7A26" />
+                  </svg>
+                  <span>DaftarTO</span>
+                </a>
+                <span style="font-size:12.5px;color:#94A3B8;max-width:210px;line-height:1.45;">Pusat simulasi CPNS, UTBK-SNBT, &amp; BUMN dari Pekanbaru, Riau.</span>
+              </div>
+            </div>
+
+            <div class="footer-col">
+              <h4>Navigasi</h4>
+              <ul>
+                <li><a href="#paket">Paket Harga</a></li>
+                <li><a href="#mini-to">Mini Try Out 15 Soal</a></li>
+                <li><a href="#simulator">Analisis &amp; Simulator</a></li>
+                <li><a href="#fasilitas">Fasilitas Akun</a></li>
+                <li><a href="#faq">FAQ</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4>Kontak Resmi</h4>
+              <ul>
+                <li><a href="https://wa.me/6281200008899" target="_blank" rel="noopener noreferrer">+62 812-0000-8899</a></li>
+                <li><a href="mailto:halo@daftarto.id">halo@daftarto.id</a></li>
+                <li><button type="button" id="openMapModalBtn" style="color:#FFA266;font-weight:700;font-size:13.5px;">Peta Lokasi Pekanbaru →</button></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h4>Kemitraan</h4>
+              <ul>
+                <li><button type="button" class="open-reg-modal" data-plan="Kemitraan Try Out Akbar Kampus" style="color:#94A3B8;font-size:13.5px;">Try Out Akbar Kampus</button></li>
+                <li><button type="button" class="open-reg-modal" data-plan="Kemitraan Lembaga Bimbel" style="color:#94A3B8;font-size:13.5px;">Kolaborasi Bimbel</button></li>
+                <li><a href="#paket">Paket 10 Try Out</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-left-legal">
+            <span>Privasi</span>
+            <span>Ketentuan</span>
+            <span>Pekanbaru, Riau</span>
+          </div>
+        </div>
+
+        <!-- MIRRORED Bottom-Right Cutout Notch -->
+        <div class="footer-bottom-notch">
+          © 2026 DaftarTO. Seluruh hak cipta dilindungi.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODALS: PETA LOKASI PEKANBARU & PENDAFTARAN PAKET
+       ======================================================================== -->
+  <div class="modal-bg" id="mapModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:600px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div>
+          <strong style="font-size:18px;display:block;">Lokasi &amp; Jaringan DaftarTO</strong>
+          <span style="font-size:12.5px;color:var(--muted);">Kantor pusat Pekanbaru &amp; simpul peserta nasional</span>
+        </div>
+        <button type="button" id="closeMapModal" style="width:34px;height:34px;border-radius:50%;background:var(--surface);font-weight:700;" aria-label="Tutup">✕</button>
+      </div>
+
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;" id="modalCityBar">
+        <button type="button" class="city-pill active" data-hub="pekanbaru">Pekanbaru</button>
+        <button type="button" class="city-pill" data-hub="jakarta">Jakarta</button>
+        <button type="button" class="city-pill" data-hub="bandung">Bandung</button>
+        <button type="button" class="city-pill" data-hub="surabaya">Surabaya</button>
+      </div>
+
+      <div style="border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface);margin-bottom:14px;">
+        <svg id="modalVectorMap" viewBox="0 0 600 240" style="width:100%;height:230px;display:block;padding:10px;" aria-label="Peta Indonesia DaftarTO">
+          <g fill="#DBEAFE" stroke="#2563EB" stroke-opacity="0.45" stroke-width="1.3" stroke-linejoin="round">
+            <path d="M48 52L78 66L116 104L146 142L164 178L148 184L118 148L82 112L46 70Z" />
+            <path d="M166 190L222 196L284 204L298 213L246 214L182 205L162 196Z" />
+            <path d="M306 210L332 212L368 216L414 214L412 222L352 223L304 217Z" />
+            <path d="M222 96L266 74L306 90L312 134L286 160L236 156L214 128Z" />
+            <path d="M336 110L378 94L392 106L364 122L382 150L366 164L348 146L336 168L326 156L338 128Z" />
+            <path d="M454 122L512 126L566 146L566 184L522 172L478 164L448 140Z" />
+          </g>
+          <g fill="none" stroke="#F26513" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7">
+            <path d="M112 110Q156 130 186 192" />
+            <path d="M112 110Q164 140 202 203" />
+            <path d="M112 110Q204 136 266 206" />
+          </g>
+          <g id="modalMapPins"></g>
+        </svg>
+        <iframe id="modalOsmFrame" title="Peta Jalan DaftarTO" style="display:none;width:100%;height:230px;border:0;" loading="lazy"></iframe>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <strong id="mHubTitle" style="font-size:14.5px;display:block;">Pekanbaru · Kantor Pusat</strong>
+          <span id="mHubAddr" style="font-size:12.5px;color:var(--ink-2);">Kawasan Sudirman &amp; Panam, Kota Pekanbaru, Riau</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="mToggleOsm" class="btn btn-outline" style="padding:8px 14px;font-size:12px;">Peta Jalan</button>
+          <a id="mGmapsBtn" href="https://www.google.com/maps/search/?api=1&query=Pekanbaru,+Riau,+Indonesia" target="_blank" rel="noopener noreferrer" class="btn btn-blaze" style="padding:8px 15px;font-size:12px;">Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="regModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:430px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <span class="tag tag-warn">Aktivasi DaftarTO</span>
+        <button type="button" id="closeRegModal" style="width:34px;height:34px;border-radius:50%;background:var(--surface);font-weight:700;" aria-label="Tutup">✕</button>
+      </div>
+      <h3 id="regModalTitle" style="font-size:22px;font-weight:800;letter-spacing:-0.03em;margin-bottom:6px;">Daftar Akun DaftarTO</h3>
+      <p id="regModalSub" style="font-size:13.5px;color:var(--ink-2);margin-bottom:18px;">Simpan hasil Mini Try Out dan buka akses paket selama 1 tahun penuh.</p>
+
+      <form id="modalRegForm" novalidate>
+        <input type="text" class="form-input" id="mRegName" placeholder="Nama lengkap / Organisasi" required />
+        <input type="email" class="form-input" id="mRegEmail" placeholder="Email aktif" required />
+        <input type="text" class="form-input" id="mRegPlan" readonly style="font-weight:700;color:var(--royal);" value="Akun Gratis DaftarTO" />
+        <button type="submit" class="btn btn-blaze" style="width:100%;padding:13px 20px;margin-top:4px;">Lanjutkan Pembayaran / Daftar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: SMART AUTO-HIDE NAVBAR, SPLASH ENGINE, MINI TO & ANALYTICS
+       ======================================================================== -->
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      gsap.registerPlugin(ScrollTrigger);
+
+      const lenis = new Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true
+      });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', (e) => {
+          const target = document.querySelector(anchor.getAttribute('href'));
+          if (target) {
+            e.preventDefault();
+            lenis.scrollTo(target, { offset: 0 });
+          }
+        });
+      });
+
+      /* === DYNAMIC ISLAND TOAST === */
+      const toast = document.getElementById('diToast');
+      const toastMsg = document.getElementById('diToastMsg');
+      let toastTimer;
+      function showToast(msg) {
+        clearTimeout(toastTimer);
+        toastMsg.textContent = msg;
+        toast.classList.add('show');
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3400);
+      }
+
+      /* === SMART AUTO-HIDE NAVBAR (SCROLL DOWN HIDE, SCROLL UP SHOW) + ICON DOCK === */
+      const navbarWrap = document.getElementById('navbarWrap');
+      const topLinks = document.querySelectorAll('.nav-links a[data-nav]');
+      const dockBtns = document.querySelectorAll('#floatingBottomDock .dock-icon-btn[data-bnav]');
+      const spyIds = ['beranda', 'paket', 'mini-to', 'simulator', 'fasilitas', 'faq', 'kontak'];
+      let lastScrollY = window.scrollY;
+
+      window.addEventListener('scroll', () => {
+        const currY = window.scrollY;
+        if (window.innerWidth > 1024) {
+          navbarWrap.classList.toggle('scrolled', currY > 70);
+          if (currY > 120 && currY > lastScrollY + 5) {
+            navbarWrap.classList.add('nav-hidden');
+          } else if (currY < lastScrollY - 5 || currY <= 90) {
+            navbarWrap.classList.remove('nav-hidden');
+          }
+        } else {
+          navbarWrap.classList.remove('scrolled', 'nav-hidden');
+        }
+        lastScrollY = currY;
+
+        let activeId = 'beranda';
+        spyIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= 260) activeId = id;
+        });
+        topLinks.forEach((a) => a.classList.toggle('active', a.dataset.nav === activeId));
+        const dKey = (activeId === 'fasilitas' || activeId === 'faq') ? 'simulator' : activeId;
+        dockBtns.forEach((a) => a.classList.toggle('active', a.dataset.bnav === dKey));
+      }, { passive: true });
+
+      /* === HERO ENTRANCE + PARALLAX ICONS + TRACK STRIP === */
+      gsap.from('.hero-anim', { y: 20, opacity: 0, duration: 0.78, stagger: 0.08, ease: 'power3.out' });
+      gsap.to('.hif-1, .hif-3', { y: -16, ease: 'none', scrollTrigger: { trigger: '#beranda', start: 'top top', end: 'bottom top', scrub: 1 } });
+      gsap.to('.hif-2, .hif-4', { y: -24, ease: 'none', scrollTrigger: { trigger: '#beranda', start: 'top top', end: 'bottom top', scrub: 1 } });
+
+      const TRACK_COPY = {
+        CPNS: 'Simulasi CAT standar BKN dengan proyeksi skala 550, bedah bobot TKP 5–1, dan grafik posisi 3x formasi.',
+        SKB: 'Bank soal kompetensi bidang untuk formasi Pranata Komputer, Analis Kebijakan, Auditor, dan Nakes.',
+        UTBK: 'Modul UTBK-SNBT berbasis Item Response Theory (IRT) untuk TPS, Literasi, dan Penalaran Matematika.',
+        BUMN: 'Latihan berkecepatan tinggi mencakup TKD, Core Values AKHLAK, dan Bahasa Inggris standar BUMN.',
+        KEDINASAN: 'Simulasi SKD dengan tingkat kesulitan TIU lanjutan khusus target STAN, STIS, IPDN, dan STIN.'
+      };
+      document.querySelectorAll('#tracksStrip .strip-track-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#tracksStrip .strip-track-item').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('heroSubDesc').textContent = TRACK_COPY[btn.dataset.track];
+        });
+      });
+
+      /* ======================================================================
+         SINGLE SOURCE OF TRUTH: MINI TO ↔ SPLASH ↔ CURVE ↔ HORIZONTAL METER
+         ====================================================================== */
+      const PG = { TWK: 65, TIU: 80, TKP: 166 };
+      const MAX_S = { TWK: 150, TIU: 175, TKP: 225 };
+
+      const QUESTIONS = [
+        { id: 1, subtest: 'TWK', topic: 'Pilar Negara dan UUD 1945', question: 'Menurut Pasal 28I ayat (1) UUD NRI Tahun 1945, hak asasi manusia yang tidak dapat dikurangi dalam keadaan apa pun (non-derogable rights) meliputi berikut ini, kecuali...', options: [{ key: 'A', text: 'Hak untuk hidup dan hak untuk tidak disiksa', points: 0 }, { key: 'B', text: 'Hak kemerdekaan pikiran dan hati nurani', points: 0 }, { key: 'C', text: 'Hak untuk tidak diperbudak dan diakui di hadapan hukum', points: 0 }, { key: 'D', text: 'Hak memperoleh pekerjaan serta penghidupan yang layak', points: 5 }, { key: 'E', text: 'Hak untuk tidak dituntut atas dasar hukum yang berlaku surut', points: 0 }], explanation: 'Pasal 28I ayat (1) UUD 1945 menegaskan 7 hak non-derogable. Hak atas pekerjaan diatur terpisah pada Pasal 27 ayat (2).' },
+        { id: 2, subtest: 'TWK', topic: 'Integritas ASN', question: 'Seorang panitia pengadaan barang di instansi pemerintah menerima parsel bernilai Rp2.500.000 dari rekanan pemenang tender satu minggu setelah kontrak ditandatangani. Tindakan yang paling mencerminkan integritas adalah...', options: [{ key: 'A', text: 'Menerimanya lalu membagikan seluruh isinya kepada staf kantor agar adil', points: 0 }, { key: 'B', text: 'Menolak secara tegas atau melaporkannya ke UPG/KPK maksimal 30 hari kerja jika sudah terlanjur diterima', points: 5 }, { key: 'C', text: 'Menyimpannya sementara sampai proyek selesai agar tidak mengganggu hubungan kerja', points: 0 }, { key: 'D', text: 'Menganggapnya wajar karena proses tender sudah selesai secara sah', points: 0 }, { key: 'E', text: 'Menukarnya dengan donasi sosial tanpa perlu pencatatan resmi', points: 0 }], explanation: 'Berdasarkan UU Tipikor Pasal 12B, pemberian terkait jabatan adalah gratifikasi yang dianggap suap. ASN wajib menolak atau melapor ke KPK/UPG maksimal 30 hari kerja.' },
+        { id: 3, subtest: 'TWK', topic: 'Nasionalisme dan Sejarah', question: 'Makna strategis utama dari ikrar Sumpah Pemuda 28 Oktober 1928 terhadap arah pergerakan kemerdekaan Indonesia adalah...', options: [{ key: 'A', text: 'Dimulainya perlawanan bersenjata serentak di seluruh wilayah Nusantara', points: 0 }, { key: 'B', text: 'Berakhirnya seluruh organisasi kepemudaan berbasis kedaerahan secara hukum', points: 0 }, { key: 'C', text: 'Transformasi perjuangan dari sifat kedaerahan menjadi konsolidasi identitas nasional yang terintegrasi', points: 5 }, { key: 'D', text: 'Pengakuan kedaulatan bahasa Melayu oleh pemerintah kolonial Hindia Belanda', points: 0 }, { key: 'E', text: 'Penetapan bentuk negara kesatuan dalam konstitusi tertulis pertama', points: 0 }], explanation: 'Sumpah Pemuda menjadi tonggak konsolidasi politik dan kultural yang menyatukan pemuda lintas daerah ke dalam satu visi kebangsaan.' },
+        { id: 4, subtest: 'TWK', topic: 'Bela Negara Kontemporer', question: 'Di tengah maraknya manipulasi informasi digital yang berpotensi memecah kohesi sosial menjelang kebijakan publik baru, wujud implementasi bela negara yang paling relevan bagi warga sipil adalah...', options: [{ key: 'A', text: 'Menonaktifkan seluruh akses media digital agar terhindar dari polemik', points: 0 }, { key: 'B', text: 'Membantah setiap kritik terhadap pemerintah secara emosional di media sosial', points: 0 }, { key: 'C', text: 'Menerapkan literasi verifikasi data sebelum menyebarkan informasi dan menjaga ruang dialog konstruktif', points: 5 }, { key: 'D', text: 'Menyerahkan sepenuhnya urusan keamanan informasi kepada aparat pertahanan', points: 0 }, { key: 'E', text: 'Membatasi partisipasi publik terhadap seluruh rancangan kebijakan negara', points: 0 }], explanation: 'Bela negara non-fisik di era digital menuntut kesiapsiagaan kognitif: memverifikasi fakta, menangkal disinformasi, dan menjaga dialog rasional.' },
+        { id: 5, subtest: 'TWK', topic: 'Bahasa Negara — Kalimat Efektif', question: 'Manakah di antara kalimat berikut yang memenuhi kaidah kalimat efektif dan baku sesuai EYD V?', options: [{ key: 'A', text: 'Bagi seluruh peserta ujian dimohon untuk segera memasuki ruangan.', points: 0 }, { key: 'B', text: 'Rapat koordinasi tersebut membahas mengenai efisiensi anggaran tahun depan.', points: 0 }, { key: 'C', text: 'Para peserta seleksi wajib membawa kartu ujian dan identitas resmi yang masih berlaku.', points: 5 }, { key: 'D', text: 'Agar supaya hasil evaluasi maksimal, tim melakukan verifikasi ulang berkas.', points: 0 }, { key: 'E', text: 'Meskipun hujan turun sangat deras, tetapi kegiatan lapangan tetap dilaksanakan.', points: 0 }], explanation: 'Pilihan C memiliki struktur Subjek-Predikat-Objek tegas tanpa pleonasme atau konjungsi ganda.' },
+        { id: 6, subtest: 'TIU', topic: 'Penalaran Logis — Silogisme', question: 'Semua ASN wajib mengikuti pelatihan dasar sebelum diangkat penuh. Sebagian peserta lokakarya kebijakan publik hari ini adalah ASN. Kesimpulan yang paling sah secara logika adalah...', options: [{ key: 'A', text: 'Semua peserta lokakarya kebijakan publik wajib mengikuti pelatihan dasar.', points: 0 }, { key: 'B', text: 'Sebagian peserta lokakarya kebijakan publik wajib mengikuti pelatihan dasar.', points: 5 }, { key: 'C', text: 'Sebagian ASN tidak mengikuti pelatihan dasar karena menghadiri lokakarya.', points: 0 }, { key: 'D', text: 'Tidak ada peserta lokakarya yang bukan merupakan ASN.', points: 0 }, { key: 'E', text: 'Semua yang mengikuti pelatihan dasar pasti menghadiri lokakarya.', points: 0 }], explanation: 'Premis 1: Semua A wajib B. Premis 2: Sebagian P adalah A. Kesimpulan deduktif sah: Sebagian P wajib B.' },
+        { id: 7, subtest: 'TIU', topic: 'Numerik — Deret Angka', question: 'Tentukan angka berikutnya dari pola deret berikut: 4, 7, 13, 25, 49, ...', options: [{ key: 'A', text: '85', points: 0 }, { key: 'B', text: '93', points: 0 }, { key: 'C', text: '97', points: 5 }, { key: 'D', text: '98', points: 0 }, { key: 'E', text: '101', points: 0 }], explanation: 'Selisih antar suku berlipat dua: +3, +6, +12, +24, sehingga berikutnya +48. Hasilnya 49 + 48 = 97.' },
+        { id: 8, subtest: 'TIU', topic: 'Numerik — Perbandingan Berbalik Nilai', question: 'Suatu proyek digitalisasi arsip direncanakan selesai dalam 20 hari oleh 12 tenaga teknis. Jika target dipercepat menjadi 15 hari dengan produktivitas sama, berapa tambahan tenaga teknis yang diperlukan?', options: [{ key: 'A', text: '3 orang', points: 0 }, { key: 'B', text: '4 orang', points: 5 }, { key: 'C', text: '6 orang', points: 0 }, { key: 'D', text: '16 orang', points: 0 }, { key: 'E', text: '5 orang', points: 0 }], explanation: 'Total beban kerja = 12 × 20 = 240 orang-hari. Untuk 15 hari perlu 240 / 15 = 16 orang. Tambahannya 16 − 12 = 4 orang.' },
+        { id: 9, subtest: 'TIU', topic: 'Verbal — Analogi Hubungan', question: 'BAROMETER : TEKANAN UDARA memiliki padanan hubungan yang paling tepat dengan...', options: [{ key: 'A', text: 'KOMPAS : UTARA', points: 0 }, { key: 'B', text: 'ANEMOMETER : KECEPATAN ANGIN', points: 5 }, { key: 'C', text: 'MIKROSKOP : LABORATORIUM', points: 0 }, { key: 'D', text: 'TERMOMETER : PANAS MATAHARI', points: 0 }, { key: 'E', text: 'KALENDER : TANGGAL MERAH', points: 0 }], explanation: 'Barometer mengukur tekanan udara, sejajar dengan Anemometer yang mengukur kecepatan angin.' },
+        { id: 10, subtest: 'TIU', topic: 'Penalaran Analitis — Peringkat', question: 'Lima pelamar (Andi, Bima, Citra, Dika, Eka) mengikuti simulasi CAT. Nilai Andi lebih tinggi dari Bima. Nilai Citra lebih rendah dari Dika. Nilai Bima lebih tinggi dari Dika, sedangkan nilai Eka tepat di antara Andi dan Bima. Siapa peringkat ke-3 tertinggi?', options: [{ key: 'A', text: 'Andi', points: 0 }, { key: 'B', text: 'Eka', points: 0 }, { key: 'C', text: 'Bima', points: 5 }, { key: 'D', text: 'Dika', points: 0 }, { key: 'E', text: 'Citra', points: 0 }], explanation: 'Urutan tertinggi ke terendah: Andi > Eka > Bima > Dika > Citra. Peringkat ke-3 adalah Bima.' },
+        { id: 11, subtest: 'TKP', topic: 'Pelayanan Publik', question: 'Antrean loket layanan publik membludak karena gangguan jaringan 20 menit. Beberapa warga mulai mengeluh dengan nada tinggi. Langkah pertama yang paling tepat Anda lakukan adalah...', options: [{ key: 'A', text: 'Menenangkan warga dengan komunikasi empatik, menjelaskan estimasi pemulihan secara transparan, serta mengatur antrean prioritas sembari berkoordinasi dengan tim IT', points: 5 }, { key: 'B', text: 'Meminta maaf singkat lalu fokus menelepon tim IT tanpa memberikan informasi lanjutan agar tidak memicu perdebatan', points: 3 }, { key: 'C', text: 'Memasang pengumuman tertulis di meja loket agar warga membaca sendiri penyebab keterlambatan', points: 4 }, { key: 'D', text: 'Meminta petugas keamanan menegur warga yang bersuara keras karena mengganggu ketertiban ruangan', points: 2 }, { key: 'E', text: 'Menutup sementara loket hingga jaringan pulih total agar antrean tidak semakin panjang', points: 1 }], explanation: 'Poin 5 Pelayanan Publik memadukan empati aktif, transparansi informasi kepada warga, dan aksi solutif nyata.' },
+        { id: 12, subtest: 'TKP', topic: 'Jejaring Kerja', question: 'Anda ditunjuk memimpin proyek lintas divisi dengan tenggat ketat. Salah satu anggota dari divisi lain memiliki ritme kerja lambat dan berbeda metode analisis. Sikap paling efektif adalah...', options: [{ key: 'A', text: 'Mengambil alih seluruh tugasnya diam-diam agar tenggat waktu proyek tetap aman', points: 2 }, { key: 'B', text: 'Mengajak diskusi empat mata untuk menyamakan standar output, membagi target harian terukur, dan menyelaraskan metode kerja', points: 5 }, { key: 'C', text: 'Melaporkan kinerjanya kepada kepala divisi terkait agar segera diganti personel lain', points: 1 }, { key: 'D', text: 'Membiarkannya bekerja dengan caranya sendiri asalkan hasil akhirnya diserahkan sebelum batas akhir', points: 3 }, { key: 'E', text: 'Memberikan panduan tertulis terperinci lalu memantau progresnya setiap akhir pekan', points: 4 }], explanation: 'Jejaring kerja mengutamakan keselarasan lintas unit secara kolaboratif dan terukur (Pilihan B = 5 poin).' },
+        { id: 13, subtest: 'TKP', topic: 'Teknologi Informasi dan Komunikasi', question: 'Instansi Anda mulai menerapkan sistem persuratan elektronik baru. Dua rekan senior tampak kesulitan mengoperasikannya dan memilih kembali memakai format cetak. Tindakan Anda adalah...', options: [{ key: 'A', text: 'Membuat panduan visual ringkas dan menawarkan sesi pendampingan praktik langsung di sela waktu luang hingga mereka mandiri', points: 5 }, { key: 'B', text: 'Membantu menginputkan seluruh surat mereka ke sistem baru setiap kali diperlukan agar cepat selesai', points: 3 }, { key: 'C', text: 'Mengingatkan bahwa penggunaan sistem baru bersifat wajib sesuai surat edaran pimpinan', points: 2 }, { key: 'D', text: 'Mengirimkan tautan video tutorial resmi dari pusat agar mereka mempelajarinya sendiri', points: 4 }, { key: 'E', text: 'Fokus menyelesaikan pekerjaan sendiri karena adaptasi teknologi adalah tanggung jawab masing-masing pegawai', points: 1 }], explanation: 'Poin 5 aspek TIK menuntut adaptasi teknologi yang dibarengi inisiatif memberdayakan rekan kerja.' },
+        { id: 14, subtest: 'TKP', topic: 'Sosial Budaya', question: 'Anda dimutasi ke unit pelayanan di daerah dengan adat istiadat dan bahasa lokal yang belum Anda pahami, sementara masyarakat setempat lebih terbuka kepada petugas yang memahami tradisi mereka. Langkah Anda adalah...', options: [{ key: 'A', text: 'Tetap berkomunikasi formal dalam bahasa Indonesia penuh agar profesionalitas terjaga tanpa terpengaruh budaya lokal', points: 3 }, { key: 'B', text: 'Mempelajari kosakata sapaan dasar dan etika adat setempat bersama rekan lokal, sambil menjaga netralitas dan standar pelayanan', points: 5 }, { key: 'C', text: 'Meminta bantuan rekan asli daerah untuk selalu mewakili Anda saat berinteraksi dengan masyarakat', points: 2 }, { key: 'D', text: 'Mengikuti kegiatan masyarakat setempat hanya jika ada undangan resmi dari instansi', points: 4 }, { key: 'E', text: 'Mengajukan permohonan rotasi ke bagian administrasi belakang agar tidak perlu berinteraksi langsung', points: 1 }], explanation: 'Aspek Sosial Budaya menilai keterbukaan aktif mempelajari kearifan lokal secara inklusif tanpa mengorbankan netralitas.' },
+        { id: 15, subtest: 'TKP', topic: 'Anti-Radikalisme dan Profesionalisme', question: 'Di grup percakapan informal rekan kerja, seseorang membagikan pesan berantai berisi narasi provokatif yang mendiskreditkan kelompok tertentu dan mengajak menolak program pemerintah. Respons terbaik Anda adalah...', options: [{ key: 'A', text: 'Langsung keluar dari grup tanpa berkomentar agar nama Anda tidak ikut terseret', points: 2 }, { key: 'B', text: 'Mengingatkan secara tenang dan objektif dengan data pembanding, mengajak menjaga netralitas ASN, serta melaporkan ke atasan bila berlanjut', points: 5 }, { key: 'C', text: 'Mengabaikan pesan tersebut karena terjadi di luar jam kerja resmi', points: 1 }, { key: 'D', text: 'Menegur pengirim pesan secara pribadi agar segera menghapus kontennya dari grup', points: 4 }, { key: 'E', text: 'Membalas dengan komentar singkat bahwa grup hanya untuk urusan pekerjaan', points: 3 }], explanation: 'Poin 5 Anti-Radikalisme selalu aktif meluruskan narasi intoleran berbasis fakta serta menjaga netralitas ASN.' }
+      ];
+
+      const FORMATIONS = [
+        { id: 'kemenkeu', name: 'Instansi Pusat', example: 'Kemenkeu, Kemenkumham, OJK', targetTotal: 435, ratio: '~1 : 85', ideal: { TWK: 115, TIU: 130, TKP: 190 }, timePlan: [{ sub: 'TIU', mins: 38, color: '#2563EB', order: 'Urutan #1', note: 'Saat energi puncak' }, { sub: 'TKP', mins: 37, color: '#F26513', order: 'Urutan #2', note: 'Rata-rata 4,2+ poin' }, { sub: 'TWK', mins: 25, color: '#0F1322', order: 'Urutan #3', note: 'Eliminasi jebakan' }] },
+        { id: 'kementerian', name: 'Kementerian Teknis', example: 'Pranata Komputer, Analis, Auditor', targetTotal: 405, ratio: '~1 : 45', ideal: { TWK: 105, TIU: 115, TKP: 185 }, timePlan: [{ sub: 'TIU', mins: 36, color: '#2563EB', order: 'Urutan #1', note: 'Silogisme & numerik' }, { sub: 'TKP', mins: 39, color: '#F26513', order: 'Urutan #2', note: 'Penyangga skor 185+' }, { sub: 'TWK', mins: 25, color: '#0F1322', order: 'Urutan #3', note: 'Integritas & UUD' }] },
+        { id: 'pemprov', name: 'Pemprov & Pemkot', example: 'DKI, Jabar, Riau, Surabaya', targetTotal: 380, ratio: '~1 : 28', ideal: { TWK: 95, TIU: 105, TKP: 180 }, timePlan: [{ sub: 'TKP', mins: 38, color: '#F26513', order: 'Urutan #1', note: 'Kunci 180+ sejak awal' }, { sub: 'TIU', mins: 37, color: '#2563EB', order: 'Urutan #2', note: 'Lewati > 90 detik' }, { sub: 'TWK', mins: 25, color: '#0F1322', order: 'Urutan #3', note: 'Bacaan penalaran' }] },
+        { id: 'pemkab', name: 'Pemkab & Khusus', example: 'Formasi Daerah & Nakes', targetTotal: 355, ratio: '~1 : 15', ideal: { TWK: 85, TIU: 95, TKP: 175 }, timePlan: [{ sub: 'TKP', mins: 40, color: '#F26513', order: 'Urutan #1', note: 'Aman di atas PG 166' }, { sub: 'TWK', mins: 25, color: '#0F1322', order: 'Urutan #2', note: 'Min. 17 benar' }, { sub: 'TIU', mins: 35, color: '#2563EB', order: 'Urutan #3', note: 'Target 19 benar' }] }
+      ];
+
+      let activeFormationId = 'kementerian';
+      let simScores = { TWK: 100, TIU: 115, TKP: 185 };
+      let lastToScores = null;
+      let toIdx = 0, toAnswers = {}, toFlags = {}, toSeconds = 12 * 60, toTimerInterval = null, toSubmitted = false;
+
+      /* Realistic Competitive Percentile Estimator */
+      function estimatePercentile(total, passPG, targetTotal) {
+        if (!passPG) return { short: 'Di Bawah PG', long: 'Gugur ambang batas — perbaiki subtes merah' };
+        const diff = total - targetTotal;
+        let topPct;
+        if (diff >= 35) topPct = 3;
+        else if (diff >= 15) topPct = 7;
+        else if (diff >= 0) topPct = 12;
+        else if (diff >= -20) topPct = 22;
+        else if (diff >= -45) topPct = 38;
+        else topPct = 56;
+        return { short: `Top ${topPct}% Kluster`, long: `Estimasi masuk ${topPct}% teratas pelamar kluster ini` };
+      }
+
+      /* Live Score Curve Renderer */
+      function scoreToY(score) {
+        const clamped = Math.min(550, Math.max(0, score));
+        return +(265 - (clamped / 550) * 225).toFixed(1);
+      }
+
+      function renderLiveScoreCurve(form, total, passPG, gap, pct) {
+        const yPG = scoreToY(311);
+        const yTarget = scoreToY(form.targetTotal);
+        const yBase = scoreToY(298);
+        const yUser = scoreToY(total);
+        const yMid = +((yBase + yUser) / 2 + 10).toFixed(1);
+        const yGoalEnd = Math.min(yUser, yTarget);
+
+        document.getElementById('svgPgLine').setAttribute('y1', yPG);
+        document.getElementById('svgPgLine').setAttribute('y2', yPG);
+        document.getElementById('svgPgLabel').setAttribute('y', yPG - 7);
+
+        document.getElementById('svgTargetLine').setAttribute('y1', yTarget);
+        document.getElementById('svgTargetLine').setAttribute('y2', yTarget);
+        const tLbl = document.getElementById('svgTargetLabel');
+        tLbl.setAttribute('y', yTarget - 7);
+        tLbl.textContent = `Target 3x (${form.name}): ${form.targetTotal}`;
+
+        const mainLine = `M 0 258 C 95 250, 150 ${yBase + 10}, 220 ${yBase} C 320 ${yBase - 8}, 380 ${yMid + 14}, 455 ${yMid} C 540 ${yMid - 14}, 605 ${yUser + 8}, 680 ${yUser}`;
+        const projLine = `M 680 ${yUser} C 795 ${yUser}, 900 ${yGoalEnd + 4}, 1010 ${yGoalEnd}`;
+        const areaD = `${mainLine} L 680 265 L 0 265 Z`;
+
+        document.getElementById('liveLinePath').setAttribute('d', mainLine);
+        document.getElementById('liveAreaPath').setAttribute('d', areaD);
+        document.getElementById('liveProjPath').setAttribute('d', projLine);
+
+        const dotColor = !passPG ? '#DC2626' : gap <= 0 ? '#2563EB' : '#F26513';
+        const userDot = document.getElementById('svgUserDot');
+        const userPulse = document.getElementById('svgUserPulse');
+        const userTxt = document.getElementById('svgUserText');
+        userDot.setAttribute('cy', yUser);
+        userDot.setAttribute('stroke', dotColor);
+        userPulse.setAttribute('cy', yUser);
+        userPulse.setAttribute('fill', dotColor);
+        userTxt.setAttribute('y', Math.max(20, yUser - 15));
+        userTxt.textContent = `${lastToScores ? 'Mini TO' : 'Skormu'}: ${total}`;
+
+        document.getElementById('svgGoalDot').setAttribute('cy', yGoalEnd);
+        const goalTxt = document.getElementById('svgGoalText');
+        goalTxt.setAttribute('y', Math.max(20, yGoalEnd - 14));
+        goalTxt.textContent = gap <= 0 ? `Unggul +${Math.abs(gap)}` : `Target ${form.targetTotal}`;
+
+        // Update Clean Header Bar Above Chart
+        document.getElementById('chartHeaderTag').textContent = lastToScores ? 'Proyeksi Mini Try Out' : 'Simulasi Aktif';
+        document.getElementById('chartHeaderScore').innerHTML = `${total} <span style="font-size:13px;font-weight:600;color:#94A3B8;">/ 550</span>`;
+        const pBadge = document.getElementById('chartHeaderPercentile');
+        pBadge.textContent = pct.short;
+        pBadge.style.background = !passPG ? 'rgba(220,38,38,0.28)' : gap <= 0 ? 'rgba(59,130,246,0.28)' : 'rgba(242,101,19,0.24)';
+        pBadge.style.color = !passPG ? '#FCA5A5' : gap <= 0 ? '#93C5FD' : '#FFA266';
+
+        document.getElementById('chartHeaderDelta').textContent = !passPG
+          ? 'Ada subtes di bawah ambang batas PG — prioritaskan subtes merah terlebih dahulu.'
+          : gap <= 0
+            ? `Skormu melampaui target ${form.name} (+${Math.abs(gap)} poin aman di zona 3x formasi).`
+            : `Lolos PG, masih butuh +${gap} poin lagi menuju zona aman ${form.name} (${form.targetTotal}).`;
+      }
+
+      function syncHeroRightWing(form, total, passPG, gap) {
+        const starsEl = document.getElementById('heroWingStars');
+        const quoteEl = document.getElementById('heroWingQuote');
+        const avEl = document.getElementById('heroWingAv');
+        const nameEl = document.getElementById('heroWingName');
+        const roleEl = document.getElementById('heroWingRole');
+
+        if (lastToScores) {
+          starsEl.innerHTML = `<span style="font-size:10px;font-weight:800;color:${passPG && gap <= 0 ? '#93C5FD' : '#FFA266'};text-transform:uppercase;letter-spacing:0.06em;">Proyeksi Mini TO</span>`;
+          quoteEl.innerHTML = `<span class="tabular" style="font-size:28px;font-weight:800;color:#FFFFFF;display:block;line-height:1.1;margin-bottom:4px;">${total} <span style="font-size:13px;font-weight:600;color:#93C5FD;">/ 550</span></span>TWK ${simScores.TWK} · TIU ${simScores.TIU} · TKP ${simScores.TKP}`;
+          avEl.textContent = 'TO';
+          nameEl.textContent = form.name;
+          roleEl.textContent = !passPG ? 'Belum Penuhi PG · Cek Grafik' : (gap <= 0 ? `Zona Aman 3x (+${Math.abs(gap)})` : `Kurang ${gap} Poin Aman`);
+        } else {
+          const star = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+          starsEl.innerHTML = star.repeat(5);
+          quoteEl.textContent = '“Bedah bobot TKP 5–1 menaikkan skor TKP saya dari 174 ke 201 dalam 3 sesi latihan.”';
+          avEl.textContent = 'RP';
+          nameEl.textContent = 'Raka Pratama';
+          roleEl.textContent = 'Skor SKD 438 / 550';
+        }
+      }
+
+      function renderAllAnalytics() {
+        const form = FORMATIONS.find((f) => f.id === activeFormationId) || FORMATIONS[1];
+        const total = simScores.TWK + simScores.TIU + simScores.TKP;
+        const passPG = simScores.TWK >= PG.TWK && simScores.TIU >= PG.TIU && simScores.TKP >= PG.TKP;
+        const gap = form.targetTotal - total;
+        const pct = estimatePercentile(total, passPG, form.targetTotal);
+
+        renderLiveScoreCurve(form, total, passPG, gap, pct);
+        syncHeroRightWing(form, total, passPG, gap);
+        document.getElementById('bentoUserScore').textContent = `${total} / 550`;
+
+        const fcWrap = document.getElementById('formationCards');
+        fcWrap.innerHTML = FORMATIONS.map((f) => `
+          <button type="button" class="fcard-btn ${f.id === activeFormationId ? 'active' : ''}" data-fid="${f.id}">
+            <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:2px;">${f.name}</div>
+            <div style="font-size:11px;color:var(--ink-2);margin-bottom:7px;">${f.example}</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+              <span style="color:var(--royal-bright);">Target ${f.targetTotal}+</span>
+              <span style="color:var(--muted);">${f.ratio}</span>
+            </div>
+          </button>
+        `).join('');
+        fcWrap.querySelectorAll('.fcard-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeFormationId = btn.dataset.fid;
+            const chosen = FORMATIONS.find((x) => x.id === activeFormationId);
+            renderAllAnalytics();
+            showToast(`Target diubah ke ${chosen.name} (${chosen.targetTotal}+).`);
+          });
+        });
+
+        ['TWK', 'TIU', 'TKP'].forEach((k) => {
+          const cap = k.charAt(0) + k.slice(1).toLowerCase();
+          document.getElementById(`rng${cap}`).value = simScores[k];
+          const lbl = document.getElementById(`lbl${cap}`);
+          lbl.textContent = `${simScores[k]} / ${MAX_S[k]}`;
+          lbl.style.color = simScores[k] >= PG[k] ? '#2563EB' : '#DC2626';
+        });
+
+        // Update Horizontal Zone Meter (0 -> 311 -> Target -> 550)
+        document.getElementById('simFormTitle').textContent = form.name;
+        document.getElementById('simTotalVal').textContent = total;
+        document.getElementById('simTargetSuffix').textContent = ` / ${form.targetTotal}`;
+        document.getElementById('simPercentileTxt').textContent = pct.long;
+        document.getElementById('zoneSafeLabel').textContent = `${form.targetTotal}+ · Zona Aman 3x`;
+
+        const chip = document.getElementById('simVerdictChip');
+        if (!passPG) {
+          chip.className = 'tag tag-fail';
+          chip.textContent = 'Gugur Ambang Batas (PG)';
+        } else if (gap <= 0) {
+          chip.className = 'tag tag-pass';
+          chip.textContent = `Zona Aman 3x (+${Math.abs(gap)} Poin)`;
+        } else {
+          chip.className = 'tag tag-warn';
+          chip.textContent = `Lolos PG · Kurang ${gap} Poin`;
+        }
+
+        const failW = (311 / 550) * 100;
+        const trapW = ((form.targetTotal - 311) / 550) * 100;
+        const safeW = 100 - failW - trapW;
+        document.getElementById('zSegFail').style.width = `${failW.toFixed(2)}%`;
+        document.getElementById('zSegTrap').style.width = `${trapW.toFixed(2)}%`;
+        document.getElementById('zSegSafe').style.width = `${safeW.toFixed(2)}%`;
+
+        const pinPct = Math.min(97, Math.max(3, (total / 550) * 100));
+        document.getElementById('zonePin').style.left = `${pinPct.toFixed(2)}%`;
+        document.getElementById('zonePinTag').textContent = total;
+
+        // 3 Subtest Status Lamps (Instant 1-second readability)
+        document.getElementById('subtestLamps').innerHTML = ['TWK', 'TIU', 'TKP'].map((k) => {
+          const val = simScores[k];
+          const ok = val >= PG[k];
+          return `
+            <div class="lamp-item">
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <span class="lamp-dot" style="background:${ok ? '#2563EB' : '#DC2626'};"></span>
+                <span>${k}</span>
+              </span>
+              <span class="tabular" style="color:${ok ? '#2563EB' : '#DC2626'};">
+                ${ok ? `${val} ✓` : `-${PG[k] - val}`}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        // Tactical Strategies
+        const tips = [];
+        const gTWK = form.ideal.TWK - simScores.TWK, gTIU = form.ideal.TIU - simScores.TIU, gTKP = form.ideal.TKP - simScores.TKP;
+        if (!passPG) {
+          const f = [];
+          if (simScores.TWK < PG.TWK) f.push(`TWK -${PG.TWK - simScores.TWK}`);
+          if (simScores.TIU < PG.TIU) f.push(`TIU -${PG.TIU - simScores.TIU}`);
+          if (simScores.TKP < PG.TKP) f.push(`TKP -${PG.TKP - simScores.TKP}`);
+          tips.push(`Prioritas utama: amankan Passing Grade dulu (${f.join(', ')}) agar tidak gugur sistem.`);
+        }
+        tips.push(gTKP > 0
+          ? `Kejar +${gTKP} poin TKP menuju ${form.ideal.TKP} lewat kata kunci Pelayanan Publik & Anti-Radikalisme.`
+          : `TKP (${simScores.TKP}) sudah kuat; jaga tempo 50 dtk/soal untuk cadangan waktu TIU.`);
+        tips.push(gTIU > 0
+          ? `Tambah +${gTIU} poin TIU (${Math.ceil(gTIU / 5)} benar) di silogisme, deret, & perbandingan berbalik nilai.`
+          : `TIU (${simScores.TIU}) sudah sangat kompetitif untuk mengunci kuota 3x formasi.`);
+        if (gTWK > 0) tips.push(`Naikkan TWK +${gTWK} poin (${Math.ceil(gTWK / 5)} benar) di studi kasus Integritas & UUD 1945.`);
+
+        document.getElementById('simStrategies').innerHTML = tips.map((t, i) => `
+          <div style="display:grid;grid-template-columns:22px 1fr;gap:9px;padding:9px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;color:var(--ink-2);line-height:1.48;">
+            <span class="tabular" style="width:20px;height:20px;border-radius:6px;background:var(--blaze-soft);color:var(--blaze);font-size:11px;font-weight:800;display:grid;place-items:center;">${i + 1}</span>
+            <span>${t}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('simTimeBar').innerHTML = form.timePlan.map((tp) => `<div style="width:${tp.mins}%;background:${tp.color};"></div>`).join('');
+        document.getElementById('simTimeLegend').innerHTML = form.timePlan.map((tp) => `
+          <div style="padding:9px 10px;border-radius:11px;background:var(--surface);border:1px solid var(--line);">
+            <div style="font-size:10px;font-weight:700;color:${tp.color};">${tp.order}</div>
+            <div class="tabular" style="font-size:13.5px;font-weight:800;">${tp.sub} · ${tp.mins}m</div>
+            <div style="font-size:10.5px;color:var(--ink-2);margin-top:2px;">${tp.note}</div>
+          </div>
+        `).join('');
+      }
+
+      const PRESETS = {
+        pemula: { TWK: 60, TIU: 75, TKP: 163, label: 'Skenario Pemula (298) diterapkan.' },
+        nyaris: { TWK: 85, TIU: 100, TKP: 183, label: 'Skenario Nyaris Lolos (368) diterapkan.' },
+        aman:   { TWK: 115, TIU: 130, TKP: 190, label: 'Skenario Zona Aman (435) diterapkan.' }
+      };
+      document.querySelectorAll('#presetBar .preset-btn[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#presetBar .preset-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const p = PRESETS[btn.dataset.preset];
+          simScores = { TWK: p.TWK, TIU: p.TIU, TKP: p.TKP };
+          renderAllAnalytics();
+          showToast(p.label);
+        });
+      });
+
+      ['Twk', 'Tiu', 'Tkp'].forEach((cap) => {
+        const key = cap.toUpperCase();
+        document.getElementById(`rng${cap}`).addEventListener('input', (e) => {
+          document.querySelectorAll('#presetBar .preset-btn').forEach((b) => b.classList.remove('active'));
+          simScores[key] = Number(e.target.value);
+          renderAllAnalytics();
+        });
+      });
+
+      document.getElementById('pullToScoreBtn').addEventListener('click', () => {
+        if (!lastToScores) return;
+        document.querySelectorAll('#presetBar .preset-btn').forEach((b) => b.classList.remove('active'));
+        simScores = { ...lastToScores };
+        renderAllAnalytics();
+        showToast('Hasil proyeksi Mini Try Out ditarik kembali ke Grafik.');
+      });
+
+      /* === MINI TRY OUT 15 SOAL + CREATIVE DIAGNOSTIC SPLASH ENGINE === */
+      function calcToScores() {
+        let mTWK = 0, mTIU = 0, mTKP = 0, dTWK = 0, dTIU = 0, dTKP = 0;
+        QUESTIONS.forEach((q) => {
+          const chosen = toAnswers[q.id];
+          if (!chosen) return;
+          const pts = q.options.find((o) => o.key === chosen)?.points || 0;
+          if (q.subtest === 'TWK') { mTWK += pts; dTWK++; }
+          if (q.subtest === 'TIU') { mTIU += pts; dTIU++; }
+          if (q.subtest === 'TKP') { mTKP += pts; dTKP++; }
+        });
+        const pTWK = mTWK * 6, pTIU = mTIU * 7, pTKP = mTKP * 9, pTot = pTWK + pTIU + pTKP;
+        return { cnt: dTWK + dTIU + dTKP, dTWK, dTIU, dTKP, mTWK, mTIU, mTKP, pTWK, pTIU, pTKP, pTot, passTWK: pTWK >= PG.TWK, passTIU: pTIU >= PG.TIU, passTKP: pTKP >= PG.TKP, passAll: pTWK >= PG.TWK && pTIU >= PG.TIU && pTKP >= PG.TKP };
+      }
+
+      function updateTimerUI() {
+        const m = String(Math.floor(toSeconds / 60)).padStart(2, '0');
+        const s = String(toSeconds % 60).padStart(2, '0');
+        document.getElementById('toTimerText').textContent = `${m}:${s}`;
+        document.getElementById('toTimerBox').classList.toggle('warn', toSeconds < 180);
+      }
+
+      function startToTimer() {
+        if (toTimerInterval || toSubmitted) return;
+        toTimerInterval = setInterval(() => {
+          toSeconds--;
+          updateTimerUI();
+          if (toSeconds <= 0) {
+            clearInterval(toTimerInterval);
+            toTimerInterval = null;
+            triggerCalculationSplash(true);
+          }
+        }, 1000);
+      }
+
+      function renderMatrices(res) {
+        const html = QUESTIONS.map((q, i) => {
+          const cls = ['num-btn tabular', toAnswers[q.id] ? 'answered' : '', toFlags[q.id] ? 'flagged' : '', i === toIdx ? 'current' : ''].join(' ');
+          return `<button type="button" class="${cls}" data-qidx="${i}">${q.id}</button>`;
+        }).join('');
+        ['toDesktopMatrix', 'toMobileMatrix'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.innerHTML = html;
+          el.querySelectorAll('.num-btn').forEach((b) => {
+            b.addEventListener('click', () => {
+              toIdx = Number(b.dataset.qidx);
+              document.getElementById('toSheetBg').classList.remove('open');
+              renderMiniTO();
+            });
+          });
+        });
+        document.getElementById('toSideCounter').textContent = `${toIdx + 1} / 15`;
+        document.getElementById('toAnsweredCount').textContent = `${res.cnt}/15`;
+        document.getElementById('openSheetBtn').textContent = `Daftar Soal (${res.cnt}/15)`;
+        document.getElementById('sheetCounter').textContent = `${res.cnt} terjawab`;
+        document.getElementById('subProgTwk').textContent = `${res.dTWK} / 5`;
+        document.getElementById('subProgTiu').textContent = `${res.dTIU} / 5`;
+        document.getElementById('subProgTkp').textContent = `${res.dTKP} / 5`;
+      }
+
+      function renderMiniTO() {
+        const q = QUESTIONS[toIdx];
+        const res = calcToScores();
+
+        document.querySelectorAll('#toSubStrip .to-sub-card').forEach((c) => c.classList.toggle('active', c.dataset.sub === q.subtest));
+        document.getElementById('toMetaLabel').textContent = `Pertanyaan ${q.id} dari 15 — ${q.subtest}`;
+        document.getElementById('toTopicLabel').textContent = q.topic;
+        document.getElementById('toQuestionText').textContent = q.question;
+
+        const optsEl = document.getElementById('toOptionsList');
+        optsEl.innerHTML = q.options.map((o) => {
+          const sel = toAnswers[q.id] === o.key;
+          let cls = 'to-opt';
+          if (toSubmitted) {
+            if (o.points === 5) cls += ' review-best';
+            else if (sel && o.points < 5) cls += ' review-wrong';
+          } else if (sel) {
+            cls += ' selected';
+          }
+          const ptsTag = toSubmitted ? `<span class="tabular" style="font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;background:#FFFFFF;border:1px solid var(--line);color:${o.points === 5 ? '#2563EB' : '#4B5568'};white-space:nowrap;">${o.points} Poin</span>` : '';
+          return `
+            <button type="button" class="${cls}" data-opt="${o.key}">
+              <span class="to-opt-key">${o.key}</span>
+              <span style="font-size:14.5px;line-height:1.55;padding-top:4px;color:var(--ink);">${o.text}</span>
+              ${ptsTag}
+            </button>
+          `;
+        }).join('');
+
+        optsEl.querySelectorAll('.to-opt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (toSubmitted) return;
+            startToTimer();
+            toAnswers[q.id] = btn.dataset.opt;
+            renderMiniTO();
+          });
+        });
+
+        document.getElementById('toExplanationBox').classList.toggle('show', toSubmitted);
+        document.getElementById('toExplanationText').textContent = q.explanation;
+
+        const flagBtn = document.getElementById('toFlagBtn');
+        flagBtn.disabled = toSubmitted;
+        flagBtn.textContent = toFlags[q.id] ? 'Ditandai Ragu' : 'Ragu-ragu';
+        flagBtn.style.background = toFlags[q.id] ? 'var(--blaze-soft)' : '#FFFFFF';
+        flagBtn.style.borderColor = toFlags[q.id] ? 'rgba(242,101,19,0.55)' : 'var(--line-strong)';
+        flagBtn.style.color = toFlags[q.id] ? 'var(--blaze-deep)' : 'var(--ink)';
+
+        const prevBtn = document.getElementById('toPrevBtn');
+        prevBtn.disabled = toIdx === 0;
+        prevBtn.style.opacity = toIdx === 0 ? '0.45' : '1';
+
+        const nextBtn = document.getElementById('toNextBtn');
+        if (toIdx < QUESTIONS.length - 1) nextBtn.textContent = 'Simpan & Lanjut';
+        else nextBtn.textContent = toSubmitted ? 'Lihat Grafik Kurva' : 'Selesai & Hitung';
+
+        renderMatrices(res);
+      }
+
+      /* Diagnostic Splash Sequence */
+      let splashTimers = [];
+      let splashOdoTween = null;
+
+      function applyFinalMiniTOResult(res, isTimeout) {
+        toSubmitted = true;
+        const form = FORMATIONS.find((f) => f.id === activeFormationId) || FORMATIONS[1];
+        const pct = estimatePercentile(res.pTot, res.passAll, form.targetTotal);
+
+        document.getElementById('resTotal').textContent = res.pTot;
+        document.getElementById('resTwk').textContent = res.pTWK;
+        document.getElementById('resTiu').textContent = res.pTIU;
+        document.getElementById('resTkp').textContent = res.pTKP;
+        document.getElementById('resTwkMini').textContent = `Mini ${res.mTWK}/25 · Batas 65`;
+        document.getElementById('resTiuMini').textContent = `Mini ${res.mTIU}/25 · Batas 80`;
+        document.getElementById('resTkpMini').textContent = `Mini ${res.mTKP}/25 · Batas 166`;
+
+        document.getElementById('resTwkBar').style.width = `${Math.min(100, (res.pTWK / MAX_S.TWK) * 100)}%`;
+        document.getElementById('resTwkBar').style.background = res.passTWK ? '#2563EB' : '#DC2626';
+        document.getElementById('resTiuBar').style.width = `${Math.min(100, (res.pTIU / MAX_S.TIU) * 100)}%`;
+        document.getElementById('resTiuBar').style.background = res.passTIU ? '#2563EB' : '#DC2626';
+        document.getElementById('resTkpBar').style.width = `${Math.min(100, (res.pTKP / MAX_S.TKP) * 100)}%`;
+        document.getElementById('resTkpBar').style.background = res.passTKP ? '#F26513' : '#DC2626';
+
+        const allChip = document.getElementById('resAllChip');
+        allChip.textContent = res.passAll ? 'Memenuhi Seluruh Ambang PG' : 'Belum Memenuhi Ambang PG';
+        allChip.style.background = res.passAll ? 'rgba(59,130,246,0.34)' : 'rgba(220,38,38,0.34)';
+        document.getElementById('resPercentileChip').textContent = pct.short;
+
+        const setSubChip = (id, pass) => {
+          const el = document.getElementById(id);
+          el.className = `tag ${pass ? 'tag-pass' : 'tag-fail'}`;
+          el.textContent = pass ? 'Lulus PG' : 'Di Bawah PG';
+        };
+        setSubChip('resTwkChip', res.passTWK);
+        setSubChip('resTiuChip', res.passTIU);
+        setSubChip('resTkpChip', res.passTKP);
+
+        document.getElementById('toResultCard').classList.add('show');
+        document.getElementById('toSubmitSideBtn').textContent = 'Ulangi Mini TO';
+        document.getElementById('toSubmitMobBtn').textContent = 'Ulangi Mini TO';
+
+        lastToScores = { TWK: res.pTWK, TIU: res.pTIU, TKP: res.pTKP };
+        simScores = { ...lastToScores };
+        document.getElementById('pullToScoreBtn').style.display = 'inline-flex';
+        document.querySelectorAll('#presetBar .preset-btn').forEach((b) => b.classList.remove('active'));
+        renderAllAnalytics();
+        renderMiniTO();
+        lenis.scrollTo(document.getElementById('mini-to'), { offset: -20 });
+        showToast(isTimeout ? `Waktu habis! Proyeksi ${res.pTot}/550 masuk ke Grafik.` : `Proyeksi ${res.pTot}/550 disinkronkan ke Hero & Grafik.`);
+      }
+
+      function closeSplashAndReveal(res, isTimeout) {
+        splashTimers.forEach((t) => clearTimeout(t));
+        splashTimers = [];
+        if (splashOdoTween) { splashOdoTween.kill(); splashOdoTween = null; }
+        document.getElementById('calcSplash').classList.remove('open');
+        applyFinalMiniTOResult(res, isTimeout);
+      }
+
+      function triggerCalculationSplash(isTimeout = false) {
+        if (toTimerInterval) { clearInterval(toTimerInterval); toTimerInterval = null; }
+        document.getElementById('toShell').classList.remove('focus-mode');
+        document.getElementById('focusBackdrop').classList.remove('open');
+        document.getElementById('toFocusBtn').textContent = 'Mode Fokus';
+
+        const res = calcToScores();
+        const splash = document.getElementById('calcSplash');
+        const stepLbl = document.getElementById('splashStepLabel');
+        const odoEl = document.getElementById('splashOdometer');
+        const subEl = document.getElementById('splashSubBreakdown');
+        const progEl = document.getElementById('splashProgressFill');
+        const stampEl = document.getElementById('splashVerdictStamp');
+
+        stampEl.classList.remove('show');
+        progEl.style.width = '12%';
+        odoEl.textContent = '000';
+        subEl.textContent = 'TWK 0 · TIU 0 · TKP 0';
+        stepLbl.textContent = 'Memindai 15 Jawaban & Bobot TKP 5–1...';
+        splash.classList.add('open');
+
+        // Skip button binds to current res
+        document.getElementById('splashSkipBtn').onclick = () => closeSplashAndReveal(res, isTimeout);
+
+        const odoProxy = { tot: 0, twk: 0, tiu: 0, tkp: 0 };
+        splashOdoTween = gsap.to(odoProxy, {
+          tot: res.pTot, twk: res.pTWK, tiu: res.pTIU, tkp: res.pTKP,
+          duration: 1.7, ease: 'power2.out',
+          onUpdate: () => {
+            odoEl.textContent = String(Math.round(odoProxy.tot)).padStart(3, '0');
+            subEl.textContent = `TWK ${Math.round(odoProxy.twk)} · TIU ${Math.round(odoProxy.tiu)} · TKP ${Math.round(odoProxy.tkp)}`;
+          }
+        });
+
+        splashTimers.push(setTimeout(() => {
+          progEl.style.width = '58%';
+          stepLbl.textContent = 'Mengonversi ke Proyeksi Skala CAT 550 (×6 · ×7 · ×9)...';
+        }, 650));
+
+        splashTimers.push(setTimeout(() => {
+          progEl.style.width = '100%';
+          stepLbl.textContent = 'Memetakan Posisi Terhadap Ambang Batas & 3x Formasi...';
+          stampEl.textContent = res.passAll ? 'MEMENUHI AMBANG BATAS PG' : 'DI BAWAH AMBANG BATAS PG';
+          stampEl.style.background = res.passAll ? '#2563EB' : '#DC2626';
+          stampEl.style.color = '#FFFFFF';
+          stampEl.classList.add('show');
+        }, 1450));
+
+        splashTimers.push(setTimeout(() => {
+          closeSplashAndReveal(res, isTimeout);
+        }, 2550));
+      }
+
+      function resetMiniTO() {
+        if (toTimerInterval) { clearInterval(toTimerInterval); toTimerInterval = null; }
+        toIdx = 0; toAnswers = {}; toFlags = {}; toSeconds = 12 * 60; toSubmitted = false; lastToScores = null;
+        document.getElementById('pullToScoreBtn').style.display = 'none';
+        document.getElementById('toResultCard').classList.remove('show');
+        document.getElementById('toSubmitSideBtn').textContent = 'Selesai & Hitung';
+        document.getElementById('toSubmitMobBtn').textContent = 'Selesai & Hitung';
+        updateTimerUI();
+        renderAllAnalytics();
+        renderMiniTO();
+        showToast('Mini Try Out direset.');
+      }
+
+      document.querySelectorAll('#toSubStrip .to-sub-card').forEach((btn) => {
+        btn.addEventListener('click', () => { toIdx = Number(btn.dataset.jump); renderMiniTO(); });
+      });
+      document.getElementById('toPrevBtn').addEventListener('click', () => { if (toIdx > 0) { toIdx--; renderMiniTO(); } });
+      document.getElementById('toNextBtn').addEventListener('click', () => {
+        if (toIdx < QUESTIONS.length - 1) { toIdx++; renderMiniTO(); }
+        else if (!toSubmitted) triggerCalculationSplash(false);
+        else lenis.scrollTo(document.getElementById('simulator'));
+      });
+      document.getElementById('toFlagBtn').addEventListener('click', () => {
+        if (toSubmitted) return;
+        const qId = QUESTIONS[toIdx].id;
+        toFlags[qId] = !toFlags[qId];
+        renderMiniTO();
+        showToast(toFlags[qId] ? `Soal ${qId} ditandai ragu-ragu.` : `Tanda ragu soal ${qId} dilepas.`);
+      });
+      document.getElementById('toSubmitSideBtn').addEventListener('click', () => (toSubmitted ? resetMiniTO() : triggerCalculationSplash(false)));
+      document.getElementById('toSubmitMobBtn').addEventListener('click', () => (toSubmitted ? resetMiniTO() : triggerCalculationSplash(false)));
+      document.getElementById('toResetTopBtn').addEventListener('click', resetMiniTO);
+
+      const toggleFocus = () => {
+        const isF = document.getElementById('toShell').classList.toggle('focus-mode');
+        document.getElementById('focusBackdrop').classList.toggle('open', isF);
+        document.getElementById('toFocusBtn').textContent = isF ? 'Keluar Fokus' : 'Mode Fokus';
+      };
+      document.getElementById('toFocusBtn').addEventListener('click', toggleFocus);
+      document.getElementById('focusBackdrop').addEventListener('click', toggleFocus);
+
+      document.getElementById('openSheetBtn').addEventListener('click', () => document.getElementById('toSheetBg').classList.add('open'));
+      document.getElementById('closeSheetBtn').addEventListener('click', () => document.getElementById('toSheetBg').classList.remove('open'));
+      document.getElementById('toSheetBg').addEventListener('click', (e) => { if (e.target.id === 'toSheetBg') e.target.classList.remove('open'); });
+
+      /* === AUTO-RUNNING TESTIMONIALS MARQUEE === */
+      const TESTIS = [
+        { title: 'Skor TKP Naik dari 174 ke 201', body: 'Bedah bobot 5 sampai 1 di DaftarTO membuat saya langsung paham pola soal Pelayanan Publik dan Anti-Radikalisme.', name: 'Raka Pratama', role: 'Target Instansi Pusat', av: 'RP', delta: '318 → 438' },
+        { title: 'Strategi 100 Menit Langsung Terpakai', body: 'Grafik posisi skornya menyadarkan saya bahwa lulus PG 311 saja masih rawan tergeser di perangkingan 3x formasi.', name: 'Nadia Rahmawati', role: 'Pranata Komputer Ahli Pertama', av: 'NR', delta: '340 → 419' },
+        { title: 'Ringan di Ponsel, Fokus Seperti CAT Asli', body: 'Mode fokusnya nyaman dibaca lama. Paket 10 try out membuat ritme membaca soal HOTS saya jauh lebih stabil.', name: 'Fajar Nugroho', role: 'Peserta CPNS · Pekanbaru', av: 'FN', delta: '305 → 412' },
+        { title: 'Diagnostik 15 Soalnya Tepat Sasaran', body: 'Dalam 12 menit saya langsung tahu kelemahan utama ada di silogisme TIU dan manajemen waktu. Hemat waktu belajar.', name: 'Dimas Pratama', role: 'Target Kementerian Teknis', av: 'DP', delta: '312 → 426' },
+        { title: 'Pembahasan Bobot TKP Paling Jelas', body: 'Tidak cuma tahu kunci A atau B, tapi paham kenapa opsi lain cuma dapat 3 atau 4 poin dan bisa dibuka ulang 1 tahun.', name: 'Aulia Putri', role: 'Formasi Analis Kebijakan', av: 'AP', delta: '325 → 421' }
+      ];
+      const starSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="#F26513"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+      const testiCardHtml = (t) => `
+        <article class="testi-run-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+              <span class="tag tag-warn tabular">${t.delta}</span>
+              <div style="display:inline-flex;gap:2px;">${starSvg.repeat(5)}</div>
+            </div>
+            <h3 style="font-size:17.5px;font-weight:800;letter-spacing:-0.02em;line-height:1.25;margin-bottom:8px;">“${t.title}”</h3>
+            <p style="font-size:13.5px;color:var(--ink-2);line-height:1.58;">${t.body}</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding-top:14px;border-top:1px solid var(--line);">
+            <div class="wing-av" style="width:36px;height:36px;">${t.av}</div>
+            <div>
+              <strong style="font-size:13.5px;display:block;">${t.name}</strong>
+              <span style="font-size:11.5px;color:var(--muted);">${t.role}</span>
+            </div>
+          </div>
+        </article>
+      `;
+      document.getElementById('testiMarqueeTrack').innerHTML = [...TESTIS, ...TESTIS].map(testiCardHtml).join('');
+
+      /* === FAQ ACCORDION === */
+      document.querySelectorAll('#faqAccordion .faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const wasOpen = item.classList.contains('open');
+          document.querySelectorAll('#faqAccordion .faq-item').forEach((el) => el.classList.remove('open'));
+          if (!wasOpen) item.classList.add('open');
+        });
+      });
+
+      /* === FOOTER FORM + MAP & REGISTER MODALS === */
+      document.getElementById('footerSubForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const em = document.getElementById('footerSubEmail').value.trim();
+        if (!em || !em.includes('@')) return showToast('Masukkan alamat email aktif terlebih dahulu.');
+        showToast(`Akses undangan DaftarTO siap dikirim ke ${em}.`);
+        e.target.reset();
+      });
+
+      const mapModal = document.getElementById('mapModal');
+      const HUBS = {
+        pekanbaru: { city: 'Pekanbaru', badge: 'Kantor Pusat', addr: 'Kawasan Sudirman & Panam, Kota Pekanbaru, Riau', x: 112, y: 110, embed: 'https://www.openstreetmap.org/export/embed.html?bbox=101.3600%2C0.4500%2C101.5200%2C0.5700&layer=mapnik&marker=0.5071%2C101.4478', gmaps: 'https://www.google.com/maps/search/?api=1&query=Pekanbaru,+Riau,+Indonesia' },
+        jakarta: { city: 'Jakarta', badge: 'Simpul Pusat', addr: 'DKI Jakarta & Jabodetabek', x: 186, y: 192, embed: 'https://www.openstreetmap.org/export/embed.html?bbox=106.7500%2C-6.2600%2C106.9000%2C-6.1400&layer=mapnik&marker=-6.2088%2C106.8456', gmaps: 'https://www.google.com/maps/search/?api=1&query=Jakarta,+Indonesia' },
+        bandung: { city: 'Bandung', badge: 'Simpul Kampus', addr: 'Kota Bandung, Jawa Barat', x: 202, y: 203, embed: 'https://www.openstreetmap.org/export/embed.html?bbox=107.5400%2C-6.9700%2C107.6900%2C-6.8600&layer=mapnik&marker=-6.9175%2C107.6191', gmaps: 'https://www.google.com/maps/search/?api=1&query=Bandung,+Jawa+Barat' },
+        surabaya: { city: 'Surabaya', badge: 'Simpul Timur', addr: 'Kota Surabaya, Jawa Timur', x: 266, y: 206, embed: 'https://www.openstreetmap.org/export/embed.html?bbox=112.6600%2C-7.3200%2C112.8200%2C-7.2000&layer=mapnik&marker=-7.2575%2C112.7521', gmaps: 'https://www.google.com/maps/search/?api=1&query=Surabaya,+Jawa+Timur' }
+      };
+      let activeHub = 'pekanbaru', osmMode = false;
+
+      function renderModalMap() {
+        const h = HUBS[activeHub];
+        document.getElementById('mHubTitle').textContent = `${h.city} · ${h.badge}`;
+        document.getElementById('mHubAddr').textContent = h.addr;
+        document.getElementById('mGmapsBtn').href = h.gmaps;
+        document.querySelectorAll('#modalCityBar .city-pill').forEach((b) => b.classList.toggle('active', b.dataset.hub === activeHub));
+
+        const pins = document.getElementById('modalMapPins');
+        pins.innerHTML = Object.entries(HUBS).map(([k, it]) => {
+          const act = k === activeHub;
+          return `
+            <g style="cursor:pointer;" data-pin="${k}">
+              ${act ? `<circle cx="${it.x}" cy="${it.y}" r="14" fill="#F26513" opacity="0.28"></circle>` : ''}
+              <circle cx="${it.x}" cy="${it.y}" r="${act ? 7 : 5}" fill="${act ? '#F26513' : '#1E3A8A'}" stroke="#FFFFFF" stroke-width="2"></circle>
+              <text x="${it.x}" y="${it.y - 12}" text-anchor="middle" font-size="${act ? '12' : '10.5'}" font-weight="${act ? '800' : '600'}" fill="${act ? '#C44606' : '#4B5568'}">${it.city}</text>
+            </g>
+          `;
+        }).join('');
+        pins.querySelectorAll('g[data-pin]').forEach((g) => g.addEventListener('click', () => { activeHub = g.dataset.pin; renderModalMap(); }));
+
+        const svgEl = document.getElementById('modalVectorMap'), ifrEl = document.getElementById('modalOsmFrame');
+        svgEl.style.display = osmMode ? 'none' : 'block';
+        ifrEl.style.display = osmMode ? 'block' : 'none';
+        if (osmMode && ifrEl.src !== h.embed) ifrEl.src = h.embed;
+        document.getElementById('mToggleOsm').textContent = osmMode ? 'Peta Ringan' : 'Peta Jalan';
+      }
+
+      document.querySelectorAll('#modalCityBar .city-pill').forEach((b) => b.addEventListener('click', () => { activeHub = b.dataset.hub; renderModalMap(); }));
+      document.getElementById('mToggleOsm').addEventListener('click', () => { osmMode = !osmMode; renderModalMap(); });
+      const openMap = () => { renderModalMap(); mapModal.classList.add('open'); };
+      document.getElementById('openMapModalBtn').addEventListener('click', openMap);
+      document.getElementById('openMapModalTop').addEventListener('click', openMap);
+      document.getElementById('closeMapModal').addEventListener('click', () => mapModal.classList.remove('open'));
+      mapModal.addEventListener('click', (e) => { if (e.target === mapModal) mapModal.classList.remove('open'); });
+
+      const regModal = document.getElementById('regModal');
+      document.querySelectorAll('.open-reg-modal').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.plan || 'Akun Gratis DaftarTO';
+          document.getElementById('mRegPlan').value = p;
+          document.getElementById('regModalTitle').textContent = p.includes('Kemitraan') ? 'Ajukan Kemitraan' : 'Aktifkan Akses DaftarTO';
+          const tot = simScores.TWK + simScores.TIU + simScores.TKP;
+          document.getElementById('regModalSub').textContent = lastToScores
+            ? `Proyeksi Mini Try Out (${tot}/550) siap tersimpan ke dasbor akunmu.`
+            : 'Isi data singkat untuk membuka simulasi CAT penuh selama 1 tahun.';
+          regModal.classList.add('open');
+        });
+      });
+      document.getElementById('closeRegModal').addEventListener('click', () => regModal.classList.remove('open'));
+      regModal.addEventListener('click', (e) => { if (e.target === regModal) regModal.classList.remove('open'); });
+      document.getElementById('modalRegForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nm = document.getElementById('mRegName').value.trim();
+        const em = document.getElementById('mRegEmail').value.trim();
+        const pl = document.getElementById('mRegPlan').value;
+        if (!nm || !em || !em.includes('@')) return showToast('Lengkapi nama dan email aktif terlebih dahulu.');
+        regModal.classList.remove('open');
+        e.target.reset();
+        showToast(`Pendaftaran ${nm} (${pl}) berhasil dicatat.`);
+      });
+
+      /* === INITIALIZE === */
+      renderMiniTO();
+      renderAllAnalytics();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => ScrollTrigger.refresh());
+      }
+      window.addEventListener('load', () => ScrollTrigger.refresh());
+      let rzTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(rzTimer);
+        rzTimer = setTimeout(() => ScrollTrigger.refresh(), 180);
+      });
+    });
+  </script>
+</body>
+</html>
